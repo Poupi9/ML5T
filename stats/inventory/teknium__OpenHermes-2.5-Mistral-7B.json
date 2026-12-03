@@ -1,0 +1,122 @@
+{
+  "repo_id": "teknium/OpenHermes-2.5-Mistral-7B",
+  "commit": "24c0bea14d53e6f67f1fbe2eca5bfe7cae389b33",
+  "collected_at": "2026-12-03T21:50:38+00:00",
+  "huggingface_hub_version": "1.33.0",
+  "gated": false,
+  "downloads": 3530,
+  "base_models": [
+    "mistralai/Mistral-7B-v0.1",
+    "mistralai/Mistral-7B-v0.1"
+  ],
+  "auto_map": null,
+  "signature_files": [],
+  "total_size": 28967690966,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 1519,
+      "category": "other",
+      "git_blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+      "lfs_sha256": null
+    },
+    {
+      "path": "README.md",
+      "size": 14770,
+      "category": "documentation",
+      "git_blob_id": "6e95c731c8c0e331935130e8ca05a36cc970680c",
+      "lfs_sha256": null
+    },
+    {
+      "path": "added_tokens.json",
+      "size": 51,
+      "category": "tokenizer",
+      "git_blob_id": "e36863df2bc13b20909d6711019409e777802fb5",
+      "lfs_sha256": null
+    },
+    {
+      "path": "config.json",
+      "size": 624,
+      "category": "config",
+      "git_blob_id": "c57e6350cdea0de51d85579fdb157b92399c57e4",
+      "lfs_sha256": null
+    },
+    {
+      "path": "generation_config.json",
+      "size": 120,
+      "category": "config",
+      "git_blob_id": "f51828f2eb5ced2ac32e33e452384d8d818180cf",
+      "lfs_sha256": null
+    },
+    {
+      "path": "model-00001-of-00002.safetensors",
+      "size": 9942998080,
+      "category": "weights",
+      "git_blob_id": "6ec1f483e8af41c01f4de4e2644bacf55e682d67",
+      "lfs_sha256": "0b712f11ea29f3b34fa132403f7cafc0568c722ba3a33f42b55ed77b47fa299d"
+    },
+    {
+      "path": "model-00002-of-00002.safetensors",
+      "size": 4540532728,
+      "category": "weights",
+      "git_blob_id": "62dc2ef166a86cd4ef9a2049b5cc1ee3be73d44c",
+      "lfs_sha256": "5e6249c1a1ceb365e219a0fe667a77f71ec005b3aecb145ff2d8adf46cdb574f"
+    },
+    {
+      "path": "model.safetensors.index.json",
+      "size": 25125,
+      "category": "config",
+      "git_blob_id": "a3e96072e40bab228498b568ff0e35bffb6b2967",
+      "lfs_sha256": null
+    },
+    {
+      "path": "pytorch_model-00001-of-00002.bin",
+      "size": 9943044915,
+      "category": "weights",
+      "git_blob_id": "35e43ec649d70a371cdb70e4e2c5c0d9364a0b11",
+      "lfs_sha256": "15cbc114a291c70d7af5439af68326cbe128e8fa5c0b2dc6601ec0bc37509519"
+    },
+    {
+      "path": "pytorch_model-00002-of-00002.bin",
+      "size": 4540552518,
+      "category": "weights",
+      "git_blob_id": "32d181911044d0ec406f269fd913e43ca504fd06",
+      "lfs_sha256": "4d770caefe35d7e1fef6439286499604fe0ffc39ef71b642daa5c908df3dd2b2"
+    },
+    {
+      "path": "pytorch_model.bin.index.json",
+      "size": 23950,
+      "category": "config",
+      "git_blob_id": "53213fb82ddc02718be2ce686f00ba7fb0af95e7",
+      "lfs_sha256": null
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 101,
+      "category": "tokenizer",
+      "git_blob_id": "4b260420acc423df872029a8dad5695033142240",
+      "lfs_sha256": null
+    },
+    {
+      "path": "tokenizer.model",
+      "size": 493443,
+      "category": "tokenizer",
+      "git_blob_id": "8b443ef19c2a19acc3ac64fb9c3db4a72921dff6",
+      "lfs_sha256": "dadfd56d766715c61d2ef780a525ab43b8e6da4de6865bda3d95fdef5e134055"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 1598,
+      "category": "tokenizer",
+      "git_blob_id": "0676d5c8cd584a80348ec6c82a711eb22754397f",
+      "lfs_sha256": null
+    },
+    {
+      "path": "transformers_inference.py",
+      "size": 1424,
+      "category": "code",
+      "git_blob_id": "56ff7301c423e97844abdaea23f88e357a0f5527",
+      "lfs_sha256": null
+    }
+  ]
+}

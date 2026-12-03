@@ -1,0 +1,122 @@
+{
+  "repo_id": "TheBloke/OpenHermes-2.5-Mistral-7B-GGUF",
+  "commit": "5682e25bb033d9d21f6d159859e21df4552c1f26",
+  "collected_at": "2026-12-03T21:50:41+00:00",
+  "huggingface_hub_version": "1.33.0",
+  "gated": false,
+  "downloads": 8758,
+  "base_models": [
+    "teknium/OpenHermes-2.5-Mistral-7B",
+    "teknium/OpenHermes-2.5-Mistral-7B"
+  ],
+  "auto_map": null,
+  "signature_files": [],
+  "total_size": 54971342775,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 2397,
+      "category": "other",
+      "git_blob_id": "487adedecf4154dfddaefaea0500079654dd7522",
+      "lfs_sha256": null
+    },
+    {
+      "path": "README.md",
+      "size": 31355,
+      "category": "documentation",
+      "git_blob_id": "2c755412f5543bd7159b743bfe787eca10a41b9e",
+      "lfs_sha256": null
+    },
+    {
+      "path": "config.json",
+      "size": 31,
+      "category": "config",
+      "git_blob_id": "9f0f76f8d1de0ed9b8adf494540f149aaef5f07c",
+      "lfs_sha256": null
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q2_K.gguf",
+      "size": 3083107200,
+      "category": "weights",
+      "git_blob_id": "cd790337246a74069a5470961ac7880d450bfdd6",
+      "lfs_sha256": "717ecde3ae404631c676b267585764eaff88a3124c31a0afc60542c6b78ca089"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q3_K_L.gguf",
+      "size": 3822034624,
+      "category": "weights",
+      "git_blob_id": "3e02b7c6ef297cc81986443164ebada996d5bae2",
+      "lfs_sha256": "48cc236dad52318e743356c270cbf7ee2b0a69b913b884c1ac17890a58fa36e3"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q3_K_M.gguf",
+      "size": 3518996160,
+      "category": "weights",
+      "git_blob_id": "da07e5c2bc9569d4f6c14eb833b91c27dc2c7b56",
+      "lfs_sha256": "a42e61722e5a4f3dccf51f4e5ec29a5f32c2163ad7d6bd9562b1e39d46f0ceef"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q3_K_S.gguf",
+      "size": 3164577472,
+      "category": "weights",
+      "git_blob_id": "e71340801beba563b4417ae6703b8aafc92741a3",
+      "lfs_sha256": "574d78adb1f1fc29ca5572e5a7e2f43475c212b8cca65c7f0b176fa3c268ed83"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q4_0.gguf",
+      "size": 4108927744,
+      "category": "weights",
+      "git_blob_id": "05b3ae20af8567cce31589121145cd1657bd7b11",
+      "lfs_sha256": "eb7b185ae308407782ddfafd6d46fa01a5d48d3dae36f91130b112536d1da60e"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q4_K_M.gguf",
+      "size": 4368450304,
+      "category": "weights",
+      "git_blob_id": "c0a1481634cbf016e55b4675f252124c73b6115b",
+      "lfs_sha256": "cd58120326971c71c0590f6b7084a0744e287ce9c67275d8b4bf34a5947d950b"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q4_K_S.gguf",
+      "size": 4140385024,
+      "category": "weights",
+      "git_blob_id": "32eac5c3d9ec695eaa0e3a068aa4d0757a07030e",
+      "lfs_sha256": "5ae9c3c11ce520a2360dcfca1f4e38392dc0b7a49413ce6695857a5148a71d35"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q5_0.gguf",
+      "size": 4997728000,
+      "category": "weights",
+      "git_blob_id": "7add76d6160d83e10e5b1b7f40c79e3edfbdf980",
+      "lfs_sha256": "c0ec80c56aa90e2ba70c9a17f7efbf35443fb54a4f1cf7ec00b274e3689694cd"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q5_K_M.gguf",
+      "size": 5131421440,
+      "category": "weights",
+      "git_blob_id": "0f93a75bec5bfff16f9f115e0a83e18ac5e4ec61",
+      "lfs_sha256": "61e9e801d9e60f61a4bf1cad3e29d975ab6866f027bcef51d1550f9cc7d2cca6"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q5_K_S.gguf",
+      "size": 4997728000,
+      "category": "weights",
+      "git_blob_id": "81b8d38d91105e5189580818443ef9987ed25974",
+      "lfs_sha256": "53aa9898377449e5297e3f8b5f9b4ce72fac00236e6b5f2eab49f6c9286af6fb"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q6_K.gguf",
+      "size": 5942078272,
+      "category": "weights",
+      "git_blob_id": "37e4dd2e4dc00ddead2045afc0de628640adc4b9",
+      "lfs_sha256": "cd4caa42229e973636e9d4c8db50a89593353c521e0342ca615756ded2b977a2"
+    },
+    {
+      "path": "openhermes-2.5-mistral-7b.Q8_0.gguf",
+      "size": 7695874752,
+      "category": "weights",
+      "git_blob_id": "8d95d6f38cd7eddf1957308430b5f87df96180ea",
+      "lfs_sha256": "1edb516ae5274cf70183d15a6c108e4181fcc318303802a419fd111629b5ca3a"
+    }
+  ]
+}

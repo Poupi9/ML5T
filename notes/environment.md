@@ -68,7 +68,7 @@ Record one entry per machine below. Update the relevant entry whenever a library
 | sigstore-rekor-types | 0.0.18 |
 | sympy | 1.14.0 |
 | tokenizers | 0.23.2 |
-| torch | 2.14.1 |
+| torch | 2.15
 | tqdm | 4.70.1 |
 | transformers | 5.18.0 |
 | tuf | 7.0.1 |
@@ -79,7 +79,7 @@ Record one entry per machine below. Update the relevant entry whenever a library
 
 ## Machine: KILLERLAPTOP
 
-- Date recorded: 03/12/26
+- Date recorded: 2026-12-03T22:50:47+01:00
 - Machine model: Lenovo
-- Operating system: Windows
-- Python version: 3.15
+- Operating system: Windows-11-10.0.26300-SP0
+- Python version: 3.15.2

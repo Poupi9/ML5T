@@ -1,0 +1,99 @@
+{
+  "repo_id": "nomic-ai/nomic-bert-2048",
+  "commit": "7710840340a098cfb869c4f65e87cf2b1b70caca",
+  "collected_at": "2026-12-03T21:50:45+00:00",
+  "huggingface_hub_version": "1.33.0",
+  "gated": false,
+  "downloads": 3488,
+  "base_models": [],
+  "auto_map": {
+    "AutoConfig": "configuration_hf_nomic_bert.NomicBertConfig",
+    "AutoModel": "modeling_hf_nomic_bert.NomicBertModel",
+    "AutoModelForMaskedLM": "modeling_hf_nomic_bert.NomicBertForPreTraining",
+    "AutoModelForSequenceClassification": "modeling_hf_nomic_bert.NomicBertForSequenceClassification",
+    "AutoModelForMultipleChoice": "modeling_hf_nomic_bert.NomicBertForMultipleChoice",
+    "AutoModelForQuestionAnswering": "modeling_hf_nomic_bert.NomicBertForQuestionAnswering",
+    "AutoModelForTokenClassification": "modeling_hf_nomic_bert.NomicBertForTokenClassification"
+  },
+  "signature_files": [],
+  "total_size": 1099690245,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 1519,
+      "category": "other",
+      "git_blob_id": "a6344aac8c09253b3b630fb776ae94478aa0275b",
+      "lfs_sha256": null
+    },
+    {
+      "path": "README.md",
+      "size": 3536,
+      "category": "documentation",
+      "git_blob_id": "c4602dbda3b286547d23708fe97c640a037ffacc",
+      "lfs_sha256": null
+    },
+    {
+      "path": "config.json",
+      "size": 1883,
+      "category": "config",
+      "git_blob_id": "f866b4ad17de1ec2e672d27cb9b5099630c16a45",
+      "lfs_sha256": null
+    },
+    {
+      "path": "configuration_hf_nomic_bert.py",
+      "size": 1958,
+      "category": "code",
+      "git_blob_id": "21fe6acc1eeed0f9cd9355219cbfeb3b193efc73",
+      "lfs_sha256": null
+    },
+    {
+      "path": "model.safetensors",
+      "size": 549304584,
+      "category": "weights",
+      "git_blob_id": "d550d6f8de68a41a61e5f86abf91a895631b961e",
+      "lfs_sha256": "9acacdb7c24a8eac0fc7c11b00c4a2e7986a49aacbd40c9b30ae12b2763ead19"
+    },
+    {
+      "path": "modeling_hf_nomic_bert.py",
+      "size": 103563,
+      "category": "code",
+      "git_blob_id": "46cf2dead046d0548c98a17d5c1f9f0264958f14",
+      "lfs_sha256": null
+    },
+    {
+      "path": "pytorch_model.bin",
+      "size": 549328982,
+      "category": "weights",
+      "git_blob_id": "d2fd2dd07276458d304e722aa55bed2b72392ae4",
+      "lfs_sha256": "e0b1c7db843aeae0c744716acf3c7b7da60d142e7ca31edd11853f5b163c8776"
+    },
+    {
+      "path": "special_tokens_map.json",
+      "size": 125,
+      "category": "tokenizer",
+      "git_blob_id": "a8b3208c2884c4efb86e49300fdd3dc877220cdf",
+      "lfs_sha256": null
+    },
+    {
+      "path": "tokenizer.json",
+      "size": 711396,
+      "category": "tokenizer",
+      "git_blob_id": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+      "lfs_sha256": null
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 1191,
+      "category": "tokenizer",
+      "git_blob_id": "99ada2882080d1e1f5333a2584c433ded174795c",
+      "lfs_sha256": null
+    },
+    {
+      "path": "vocab.txt",
+      "size": 231508,
+      "category": "tokenizer",
+      "git_blob_id": "fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+      "lfs_sha256": null
+    }
+  ]
+}
