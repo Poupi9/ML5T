@@ -77,10 +77,9 @@ Record one entry per machine below. Update the relevant entry whenever a library
 | typing_extensions | 4.16.0 |
 | urllib3 | 2.8.0 |
 
-## Machine: (teammate's machine name)
+## Machine: KILLERLAPTOP
 
-- Date recorded: TODO
-- Machine model: TODO
-- Operating system: TODO
-- Python version: TODO
-- Library versions: TODO (fill in once set up, or link to this machine's `pip freeze` output if versions match exactly)
+- Date recorded: 03/12/26
+- Machine model: Lenovo
+- Operating system: Windows
+- Python version: 3.15
