@@ -1,0 +1,20 @@
+{
+  "run": {
+    "step": "listing",
+    "started_utc": "2026-12-03T23:05:32+00:00",
+    "command": "python src\\adoption_scan.py all",
+    "python": "3.15.2",
+    "requests": "2.34.2",
+    "git": "git version 2.42.0.windows.2",
+    "limit": null,
+    "seed": 11,
+    "per_stratum": 300
+  },
+  "finished_utc": "2026-12-03T23:59:04+00:00",
+  "pages_read": 3293,
+  "repositories_read": 3292803,
+  "repositories_unique": 3292803,
+  "without_file_list": 0,
+  "gated": 64482,
+  "candidates": 3141
+}

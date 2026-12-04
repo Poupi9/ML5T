@@ -1,0 +1,23 @@
+time_utc,step,target,reason
+2026-12-04T00:00:21+00:00,commits,kinggeezero/minor13,git_error: fatal: expected 'packfile'
+2026-12-04T00:00:53+00:00,commits,nvidia/Cosmos-Predict2.5-2B,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:01:39+00:00,commits,Lightricks/LTX-2.5-22b-IC-LoRA-Deblur,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:01:55+00:00,commits,KoreaPeter/ms-eff-gcvit-deepfake-b5-celeb-df-v2,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:02:09+00:00,commits,HuggingFaceTB/SmolLM3-3B-checkpoints,git_error: fatal: expected 'packfile'
+2026-12-04T00:04:30+00:00,commits,orcarouter/Flint-abliterated-GGUF,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:09:07+00:00,commits,pyannote/speaker-diarization,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:09:33+00:00,commits,briaai/Fibo-2.0-dev,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:19:27+00:00,commits,jkjjbk/1a6f291a,git_error: fatal: expected 'packfile'
+2026-12-04T00:20:32+00:00,commits,poltextlab/xlm-roberta-large-spine-proselytism-v1,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:21:50+00:00,commits,ScrynStore/pytorch-package-pickle-resource-rce-modelscan-bypass-poc,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:24:01+00:00,commits,AI4Manufacturing/ck0088,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:24:32+00:00,commits,grossgrade/Gabgab,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:24:56+00:00,commits,adarsh-aur/siem-multisource-log-generator,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:25:52+00:00,commits,goal612/topcatmax-r5-lin03-bk10,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:26:13+00:00,commits,arlugones/distilbert-fine-tuned-rg-land,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:28:53+00:00,commits,rinabuoy/nllb-200-600M-2ways-MT2,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:28:54+00:00,commits,shauninkripped/Sentient-AId,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:29:23+00:00,commits,jaig-0911/PK_AI,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:29:37+00:00,commits,Eppinette/Ouroboros,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:29:40+00:00,commits,zoarag/fzhf,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled
+2026-12-04T00:29:55+00:00,commits,Skufidon/order,gated_or_private: fatal: could not read Username for 'https://huggingface.co': terminal prompts disabled

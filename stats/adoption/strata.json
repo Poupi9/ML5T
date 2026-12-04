@@ -1,0 +1,21 @@
+{
+  "run": {
+    "step": "commits",
+    "started_utc": "2026-12-03T23:59:37+00:00",
+    "command": "python src\\adoption_scan.py all",
+    "python": "3.15.2",
+    "requests": "2.34.2",
+    "git": "git version 2.42.0.windows.2",
+    "limit": null,
+    "seed": 11,
+    "per_stratum": 300
+  },
+  "thresholds": "tail: 0, middle: 1 to 999, top: 1000 or more (recent downloads)",
+  "stratum_sizes": {
+    "top": 38519,
+    "middle": 1831245,
+    "tail": 1423039
+  },
+  "seed": 11,
+  "per_stratum": 300
+}
