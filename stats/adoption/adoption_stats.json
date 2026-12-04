@@ -1,0 +1,161 @@
+{
+  "partial": false,
+  "snapshot": {
+    "listing_started_utc": "2026-12-03T23:05:32+00:00",
+    "listing_finished_utc": "2026-12-03T23:59:04+00:00"
+  },
+  "model_signature_candidates_census": {
+    "top": {
+      "population": 38519,
+      "candidates": 150,
+      "share": 0.003894
+    },
+    "middle": {
+      "population": 1831245,
+      "candidates": 2857,
+      "share": 0.00156
+    },
+    "tail": {
+      "population": 1423039,
+      "candidates": 134,
+      "share": 9.4e-05
+    },
+    "all": {
+      "population": 3292803,
+      "candidates": 3141,
+      "share": 0.000954
+    }
+  },
+  "candidate_name_kinds": {
+    "other .sig": 2898,
+    ".sigstore / .sigstore.json": 69,
+    "model.sig": 178
+  },
+  "candidate_top_owners": {
+    "Thireus": 2535,
+    "ibm-granite": 87,
+    "loom-ai-org": 77,
+    "SZLHOLDINGS": 35,
+    "rita-cohere": 23,
+    "NbAiLab": 21,
+    "vlopez": 17,
+    "CohereLabs": 17,
+    "adlizarazo": 13,
+    "JuliaKreutzerCohere": 11
+  },
+  "signed_commits_sample": {
+    "top": {
+      "sampled": 300,
+      "failed": 8,
+      "publisher_signed": {
+        "k": 2,
+        "n": 292,
+        "share": 0.006849,
+        "wilson_95": [
+          0.0019,
+          0.0246
+        ]
+      },
+      "platform_signed": {
+        "k": 253,
+        "n": 292,
+        "share": 0.866438,
+        "wilson_95": [
+          0.8226,
+          0.9007
+        ]
+      }
+    },
+    "middle": {
+      "sampled": 300,
+      "failed": 2,
+      "publisher_signed": {
+        "k": 1,
+        "n": 298,
+        "share": 0.003356,
+        "wilson_95": [
+          0.0006,
+          0.0188
+        ]
+      },
+      "platform_signed": {
+        "k": 257,
+        "n": 298,
+        "share": 0.862416,
+        "wilson_95": [
+          0.8187,
+          0.8969
+        ]
+      }
+    },
+    "tail": {
+      "sampled": 300,
+      "failed": 12,
+      "publisher_signed": {
+        "k": 1,
+        "n": 288,
+        "share": 0.003472,
+        "wilson_95": [
+          0.0006,
+          0.0194
+        ]
+      },
+      "platform_signed": {
+        "k": 250,
+        "n": 288,
+        "share": 0.868056,
+        "wilson_95": [
+          0.8241,
+          0.9023
+        ]
+      }
+    }
+  },
+  "signed_commits_global": {
+    "publisher_signed_share": 0.003447,
+    "weights": {
+      "top": 0.011698,
+      "middle": 0.556136,
+      "tail": 0.432166
+    },
+    "approx_bounds_95": [
+      0.000615,
+      0.019127
+    ],
+    "bounds_note": "weighted sum of the stratum Wilson bounds: an approximation, not an exact 95% interval"
+  },
+  "publisher_signed_repositories": [
+    {
+      "repo_id": "yky-h/japanese-hubert-large",
+      "stratum": "top",
+      "head_commit": "bccd07ba8a9f025576d53ca84669c540c7ef204e",
+      "committers": "yky-h@users.noreply.huggingface.co"
+    },
+    {
+      "repo_id": "akreal/tiny-random-mpnet",
+      "stratum": "top",
+      "head_commit": "7ad44b94af7d80185982b2db20fb8597a63815c2",
+      "committers": "pavel.denisov@ims.uni-stuttgart.de"
+    },
+    {
+      "repo_id": "blurgy/CoMPaSS-FLUX.1",
+      "stratum": "middle",
+      "head_commit": "c1a3627b0282268403caf00011a2401828f514a7",
+      "committers": "gy@blurgy.xyz"
+    },
+    {
+      "repo_id": "Narsil/test-animefull",
+      "stratum": "tail",
+      "head_commit": "9bc2f3e330272f0c3a0b39fd2762080e2d3551ce",
+      "committers": "patry.nicolas@protonmail.com"
+    }
+  ],
+  "comparison": {
+    "share": 0.002089202620999652,
+    "label": "Jiang et al. 2023: 132 of 63,182 (0.21%), Aug. 2022"
+  },
+  "notes": [
+    "a gpgsig header shows a signature is present, not that it is valid",
+    "a signature-like file name is a candidate, not a verified OMS signature"
+  ]
+}
