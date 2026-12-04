@@ -77,10 +77,10 @@ Record one entry per machine below. Update the relevant entry whenever a library
 | typing_extensions | 4.16.0 |
 | urllib3 | 2.8.0 |
 
-## Machine: (teammate's machine name)
+## Machine: KILLERLAPTOP
 
-- Date recorded: TODO
-- Machine model: TODO
-- Operating system: TODO
-- Python version: TODO
-- Library versions: TODO (fill in once set up, or link to this machine's `pip freeze` output if versions match exactly)
+- Date recorded: 2026-12-03T22:50:47+01:00
+- Machine model: Lenovo
+- Operating system: Windows-11-10.0.26300-SP0
+- Python version: 3.15.2
+- Library versions: pins of `requirements.txt`, with torch 2.15.0 instead of 2.14.1 (no wheel for Python 3.15). TODO: confirm with `pip freeze`.

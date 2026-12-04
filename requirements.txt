@@ -53,7 +53,8 @@ sigstore-models==0.0.6
 sigstore-rekor-types==0.0.18
 sympy==1.14.0
 tokenizers==0.23.2
-torch==2.14.1
+torch==2.14.1; python_version < "3.15"
+torch==2.15.0; python_version >= "3.15"  # 2.14.1 has no wheel for Python 3.15
 tqdm==4.70.1
 transformers==5.18.0
 tuf==7.0.1

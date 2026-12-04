@@ -1,0 +1,57 @@
+{
+  "run": {
+    "step": "commits",
+    "started_utc": "2026-12-03T23:59:37+00:00",
+    "command": "python src\\adoption_scan.py all",
+    "python": "3.15.2",
+    "requests": "2.34.2",
+    "git": "git version 2.42.0.windows.2",
+    "limit": null,
+    "seed": 11,
+    "per_stratum": 300
+  },
+  "finished_utc": "2026-12-04T00:30:30+00:00",
+  "strata": {
+    "top": {
+      "population": 38519,
+      "sampled": 300,
+      "failed": 8,
+      "ok": 292,
+      "with_publisher_signed_commit": 2,
+      "with_platform_signed_commit": 253,
+      "share_publisher": 0.0068,
+      "wilson_95": [
+        0.0019,
+        0.0246
+      ]
+    },
+    "middle": {
+      "population": 1831245,
+      "sampled": 300,
+      "failed": 2,
+      "ok": 298,
+      "with_publisher_signed_commit": 1,
+      "with_platform_signed_commit": 257,
+      "share_publisher": 0.0034,
+      "wilson_95": [
+        0.0006,
+        0.0188
+      ]
+    },
+    "tail": {
+      "population": 1423039,
+      "sampled": 300,
+      "failed": 12,
+      "ok": 288,
+      "with_publisher_signed_commit": 1,
+      "with_platform_signed_commit": 250,
+      "share_publisher": 0.0035,
+      "wilson_95": [
+        0.0006,
+        0.0194
+      ]
+    }
+  },
+  "weighted_share_publisher": 0.003447,
+  "note": "a gpgsig header shows a signature is present, not that it is valid"
+}

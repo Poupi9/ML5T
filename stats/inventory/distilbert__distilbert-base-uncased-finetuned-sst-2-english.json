@@ -1,0 +1,133 @@
+{
+  "repo_id": "distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+  "commit": "714eb0fa89d2f80546fda750413ed43d93601a13",
+  "collected_at": "2026-12-03T21:50:34+00:00",
+  "huggingface_hub_version": "1.33.0",
+  "gated": false,
+  "downloads": 3167501,
+  "base_models": [],
+  "auto_map": null,
+  "signature_files": [],
+  "total_size": 1340698587,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "size": 399,
+      "category": "other",
+      "git_blob_id": "9a0990c5c0e00e26cc5ca4ba5c1c3ad533de7018",
+      "lfs_sha256": null
+    },
+    {
+      "path": "README.md",
+      "size": 10512,
+      "category": "documentation",
+      "git_blob_id": "ebf6c698d8ea8e13695550773d47438c4124ffee",
+      "lfs_sha256": null
+    },
+    {
+      "path": "config.json",
+      "size": 629,
+      "category": "config",
+      "git_blob_id": "b57fe5dfcb8ec3f9bab35ed427c3434e3c7dd1ba",
+      "lfs_sha256": null
+    },
+    {
+      "path": "map.jpeg",
+      "size": 81645,
+      "category": "other",
+      "git_blob_id": "248fa5ab9d582a1e8255e3a562503e7ada42379e",
+      "lfs_sha256": null
+    },
+    {
+      "path": "model.safetensors",
+      "size": 267832558,
+      "category": "weights",
+      "git_blob_id": "b6229767fd965dc44319b5b401d3af8403f10fed",
+      "lfs_sha256": "7c3919835e442510166d267fe7cbe847e0c51cd26d9ba07b89a57b952b49b8aa"
+    },
+    {
+      "path": "onnx/added_tokens.json",
+      "size": 82,
+      "category": "other",
+      "git_blob_id": "f84095a3e2962f44bdd2f865e4333c35ae95d73f",
+      "lfs_sha256": null
+    },
+    {
+      "path": "onnx/config.json",
+      "size": 735,
+      "category": "other",
+      "git_blob_id": "7efee27005a6b1a2403dec53ea42846c70a14605",
+      "lfs_sha256": null
+    },
+    {
+      "path": "onnx/model.onnx",
+      "size": 267955711,
+      "category": "weights",
+      "git_blob_id": "6011e2717381f05e907ea1303e3f765aaba9ed31",
+      "lfs_sha256": "252cf7048af94a1599019fef35961b2bd3d6db13df0b0a4b032b92baeae31939"
+    },
+    {
+      "path": "onnx/special_tokens_map.json",
+      "size": 125,
+      "category": "other",
+      "git_blob_id": "a8b3208c2884c4efb86e49300fdd3dc877220cdf",
+      "lfs_sha256": null
+    },
+    {
+      "path": "onnx/tokenizer.json",
+      "size": 711396,
+      "category": "tokenizer",
+      "git_blob_id": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+      "lfs_sha256": null
+    },
+    {
+      "path": "onnx/tokenizer_config.json",
+      "size": 1283,
+      "category": "tokenizer",
+      "git_blob_id": "1e8d194203eaef261e7091a792f87162b443ba94",
+      "lfs_sha256": null
+    },
+    {
+      "path": "onnx/vocab.txt",
+      "size": 231508,
+      "category": "other",
+      "git_blob_id": "fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+      "lfs_sha256": null
+    },
+    {
+      "path": "pytorch_model.bin",
+      "size": 267844284,
+      "category": "weights",
+      "git_blob_id": "1a540d68700aadd4b292543ed43bc131a5fbd63b",
+      "lfs_sha256": "60554cbd7781b09d87f1ececbea8c064b94e49a7f03fd88e8775bfe6cc3d9f88"
+    },
+    {
+      "path": "rust_model.ot",
+      "size": 267846324,
+      "category": "weights",
+      "git_blob_id": "2d9bab5f277a0dda25cfc171c3b5f321396ff30b",
+      "lfs_sha256": "9db97da21b97a5e6db1212ce6a810a0c5e22c99daefe3355bae2117f78a0abb9"
+    },
+    {
+      "path": "tf_model.h5",
+      "size": 267949840,
+      "category": "weights",
+      "git_blob_id": "7012660fde3d8ff31c75037fcdf4a702f61e8973",
+      "lfs_sha256": "b44df675bb34ccd8e57c14292c811ac7358b7c8e37c7f212745f640cd6019ac8"
+    },
+    {
+      "path": "tokenizer_config.json",
+      "size": 48,
+      "category": "tokenizer",
+      "git_blob_id": "3ed34255a7cb8e6706a8bb21993836e99e7b959f",
+      "lfs_sha256": null
+    },
+    {
+      "path": "vocab.txt",
+      "size": 231508,
+      "category": "tokenizer",
+      "git_blob_id": "fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+      "lfs_sha256": null
+    }
+  ]
+}
