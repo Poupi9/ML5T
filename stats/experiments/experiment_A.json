@@ -1,0 +1,45 @@
+{
+  "date_utc": "2026-12-04T08:21:53+00:00",
+  "command": "python src/signature_experiments.py a",
+  "versions": {
+    "model-signing": "1.1.1",
+    "sigstore": "4.5.0",
+    "tokenizers": "0.23.2"
+  },
+  "before": {
+    "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+    "weights_sha256": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3",
+    "sentence": "this movie is good",
+    "token_ids": [
+      101,
+      2023,
+      3185,
+      2003,
+      2204,
+      102
+    ]
+  },
+  "after": {
+    "tokenizer_sha256": "71cd5ec48090dc155f5e08cf9f60a3d43192bd2e9ee376735c9f96c8e04cc66f",
+    "weights_sha256": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3",
+    "sentence": "this movie is good",
+    "token_ids": [
+      101,
+      2023,
+      3185,
+      2003,
+      2919,
+      102
+    ]
+  },
+  "control": {
+    "accepted": true,
+    "exit_code": 0,
+    "message": "Verification succeeded"
+  },
+  "tampered": {
+    "accepted": false,
+    "exit_code": 1,
+    "message": "Verification failed with error: Signature mismatch: [\"Hash mismatch for 'tokenizer.json': Expected 'Digest(algorithm='sha256', digest_value=b'\\\\xced\\\\xfc\\\\xe7\\\\x97\\\\xc2Oh\\\\xdf\\\\x90\\\\xb4\\\\n?t\\\\xf5y\\\\xb36\\\\xa4\\\\x93\\\\xdb\\\\x14\\\\xbdX?\\\\xd5 \\\\xea\\\\r\\\\x8c\\\\x9a\\\\x98')', Actual 'Digest(algorithm='sha256', digest_value=b'q\\\\xcd^\\\\xc4\\\\x80\\\\x90\\\\xdc\\\\x15_^\\\\x08\\\\xcf\\\\x9f`\\\\xa3\\\\xd41\\\\x92\\\\xbd.\\\\x9e\\\\xe3vs\\\\\\\\\\\\x9f\\\\x96\\\\xc8\\\\xe0L\\\\xc6o')'\"]"
+  }
+}

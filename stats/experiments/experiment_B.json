@@ -1,0 +1,40 @@
+{
+  "date_utc": "2026-12-04T08:22:27+00:00",
+  "command": "python src/signature_experiments.py b-verify",
+  "versions": {
+    "model-signing": "1.1.1",
+    "sigstore": "4.5.0",
+    "tokenizers": "0.23.2"
+  },
+  "original": {
+    "tokenizer_sha256": "ce64fce797c24f68df90b40a3f74f579b336a493db14bd583fd520ea0d8c9a98",
+    "weights_sha256": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3",
+    "sentence": "this movie is good",
+    "token_ids": [
+      101,
+      2023,
+      3185,
+      2003,
+      2204,
+      102
+    ]
+  },
+  "signed_model": {
+    "tokenizer_sha256": "71cd5ec48090dc155f5e08cf9f60a3d43192bd2e9ee376735c9f96c8e04cc66f",
+    "weights_sha256": "68d45e234eb4a928074dfd868cead0219ab85354cc53d20e772753c6bb9169d3",
+    "sentence": "this movie is good",
+    "token_ids": [
+      101,
+      2023,
+      3185,
+      2003,
+      2919,
+      102
+    ]
+  },
+  "verification": {
+    "accepted": true,
+    "exit_code": 0,
+    "message": "Verification succeeded"
+  }
+}
