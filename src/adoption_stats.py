@@ -204,6 +204,8 @@ def main():
 
     for i, s in enumerate(list(STRATA) + ["all"]):
         c = census[s]
+        if not c["candidates_share"]:  # empty stratum or no candidate (possible in a --limit test): nothing to draw
+            continue
         right.plot(100 * c["candidates_share"], i, "o", markerfacecolor="white", markeredgecolor=blue, markeredgewidth=2,
                    markersize=8, label="file name only (candidate)" if i == 0 else None)
         if c["confirmed_oms"]:  # a log scale cannot show 0
