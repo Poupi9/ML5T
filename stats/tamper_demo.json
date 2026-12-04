@@ -1,0 +1,52 @@
+{
+  "date_utc": "2026-12-04T08:51:00+00:00",
+  "command": "python src/tamper_demo.py",
+  "repository": "distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+  "commit": "714eb0fa89d2f80546fda750413ed43d93601a13",
+  "versions": {
+    "python": "3.13.18",
+    "torch": "2.15.0+cpu",
+    "transformers": "5.18.0",
+    "tokenizers": "0.23.2",
+    "huggingface_hub": "1.33.0"
+  },
+  "change": "swapped lines 2204 (\"good\") and 2919 (\"bad\") of vocab.txt",
+  "ids_original": {
+    "good": 2204,
+    "bad": 2919
+  },
+  "ids_tampered": {
+    "good": 2919,
+    "bad": 2204
+  },
+  "swap_applied": true,
+  "files_changed": [
+    "vocab.txt"
+  ],
+  "model_safetensors_sha256": {
+    "hub": "7c3919835e442510166d267fe7cbe847e0c51cd26d9ba07b89a57b952b49b8aa",
+    "original": "7c3919835e442510166d267fe7cbe847e0c51cd26d9ba07b89a57b952b49b8aa",
+    "tampered": "7c3919835e442510166d267fe7cbe847e0c51cd26d9ba07b89a57b952b49b8aa"
+  },
+  "weights_unchanged_and_equal_to_hub": true,
+  "sentences": {
+    "with_words": 30,
+    "control": 25
+  },
+  "predictions_changed": {
+    "with_words": 28,
+    "control": 0,
+    "share_with_words": 0.9333,
+    "share_control": 0.0,
+    "share_all": 0.5091
+  },
+  "derivative_files": [
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ],
+  "ids_derivative": {
+    "good": 2919,
+    "bad": 2204
+  },
+  "derivative_carries_change": true
+}
