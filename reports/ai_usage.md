@@ -1,8 +1,12 @@
-# AI usage log
+AI usage log
 
 One line per task: date, tool and model, files written by the AI.
 
-- 2026-12-03 — Claude (claude.ai, model Claude Opus 5.5) — verified the 6 inventories of task 11.1 and notes/models.md by re-running src/inventory.py at the pinned commits (huggingface_hub 1.33.0) and checking each claim of models.md against the JSON files; no repository file written apart from this log.
-- 2026-12-03 — Claude (claude.ai, model Claude Opus 5.5) — wrote reports/adoption_method.md (method of 11.3, before any code); tested an earlier adoption_scan.py with --limit 3000 to obtain the pilot facts cited in the method (platform-signed commits, downloads window, empty stratum).
-- 2026-12-04 — Claude (claude.ai, model Claude Opus 5.5) — wrote src/adoption_scan.py, added data/ to .gitignore, updated reports/adoption_method.md (commit hash and gated status in the listing, gated file lists, data size); ran the test with --limit 3000 --per-stratum 5, including an interruption and resume.
-- 2026-12-04 — Claude (claude.ai, model Claude Opus 5.5) — changed src/adoption_scan.py for Windows (no credential pop-up, no saved logins for clones, temporary-folder cleanup); re-ran the commits test on Linux (not tested on Windows).
+2026-12-03 — Claude (claude.ai, model Claude Opus 5.5) — verified the 6 inventories of task 11.1 and notes/models.md by re-running src/inventory.py at the pinned commits (huggingface_hub 1.33.0) and checking each claim of models.md against the JSON files; no repository file written apart from this log.
+2026-12-03 — Claude (claude.ai, model Claude Opus 5.5) — wrote reports/adoption_method.md (method of 11.3, before any code); tested an earlier adoption_scan.py with --limit 3000 to obtain the pilot facts cited in the method (platform-signed commits, downloads window, empty stratum).
+2026-12-04 — Claude (claude.ai, model Claude Opus 5.5) — wrote src/adoption_scan.py, added data/ to .gitignore, updated reports/adoption_method.md (commit hash and gated status in the listing, gated file lists, data size); ran the test with --limit 3000 --per-stratum 5, including an interruption and resume.
+2026-12-04 — Claude (claude.ai, model Claude Opus 5.5) — changed src/adoption_scan.py for Windows (no credential pop-up, no saved logins for clones, temporary-folder cleanup); re-ran the commits test on Linux (not tested on Windows).
+2026-12-04 — Claude (claude.ai, model Claude Opus 5.5) — wrote src/adoption_stats.py and reports/adoption_comparison.md, added matplotlib and its dependencies to requirements.txt, produced stats/adoption/dataset_stats.json, adoption_stats.json and adoption_intervals.png from the full scan; checked the 4 publisher-signed repositories by key ID and the Jiang et al. figures against arXiv:2303.02552.
+2026-12-04 — Claude (claude.ai, model Claude Opus 5.5) — wrote src/coverage.py and produced stats/coverage.csv and stats/coverage_summary.md; read the default ignored paths in the model_signing 1.1.1 source; checked the 5 signed bert-base-uncased files against the Hub (SHA-256 and Git blob id) at commit 86b5e09.
+2026-12-04 — Claude (claude.ai, model Claude Opus 5.5) — wrote src/lineage.py and produced stats/lineage.csv and stats/lineage_summary.md (three pairs, from the inventories only).
+2026-12-04 — Claude (claude.ai, model Claude Opus 5.5) — wrote src/tamper_demo.py and produced stats/tamper_demo.csv and stats/tamper_demo.json (run on Linux, Python 3.13, torch 2.15.0+cpu, transformers 5.18.0); model files downloaded to models/ only.

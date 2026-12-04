@@ -1,0 +1,122 @@
+repository,file,category,covered,reason
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,.gitattributes,other,False,ignored by default (git-related path or signature file)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,README.md,documentation,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,config.json,config,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q2_K.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q3_K_L.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q3_K_M.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q3_K_S.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q4_0.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q4_K_M.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q4_K_S.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q5_0.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q5_K_M.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q5_K_S.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q6_K.gguf,weights,True,would be covered if the whole repository were signed (default options)
+TheBloke/OpenHermes-2.5-Mistral-7B-GGUF,openhermes-2.5-mistral-7b.Q8_0.gguf,weights,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,.gitattributes,other,False,ignored by default (git-related path or signature file)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,README.md,documentation,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,config.json,config,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,map.jpeg,other,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,model.safetensors,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,onnx/added_tokens.json,other,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,onnx/config.json,other,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,onnx/model.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,onnx/special_tokens_map.json,other,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,onnx/tokenizer.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,onnx/tokenizer_config.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,onnx/vocab.txt,other,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,pytorch_model.bin,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,rust_model.ot,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,tf_model.h5,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,tokenizer_config.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+distilbert/distilbert-base-uncased-finetuned-sst-2-english,vocab.txt,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+distilbert/distilbert-base-uncased,.gitattributes,other,False,ignored by default (git-related path or signature file)
+distilbert/distilbert-base-uncased,LICENSE,documentation,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased,README.md,documentation,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased,config.json,config,True,would be covered if the whole repository were signed (default options)
+distilbert/distilbert-base-uncased,flax_model.msgpack,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased,model.safetensors,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased,pytorch_model.bin,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased,rust_model.ot,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased,tf_model.h5,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 5 formats
+distilbert/distilbert-base-uncased,tokenizer.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 3 tokenizer files
+distilbert/distilbert-base-uncased,tokenizer_config.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 3 tokenizer files
+distilbert/distilbert-base-uncased,vocab.txt,tokenizer,True,would be covered if the whole repository were signed (default options); one of 3 tokenizer files
+google-bert/bert-base-uncased,.gitattributes,other,False,ignored: listed in the signature's ignore_paths
+google-bert/bert-base-uncased,LICENSE,documentation,False,not in our signed subset
+google-bert/bert-base-uncased,README.md,documentation,False,not in our signed subset
+google-bert/bert-base-uncased,config.json,config,True,in the manifest (small file: the Hub gives no SHA-256 to compare)
+google-bert/bert-base-uncased,coreml/fill-mask/float32_model.mlpackage/Data/com.apple.CoreML/model.mlmodel,other,False,not in our signed subset
+google-bert/bert-base-uncased,coreml/fill-mask/float32_model.mlpackage/Data/com.apple.CoreML/weights/weight.bin,weights,False,not in our signed subset; weights also stored in 7 formats
+google-bert/bert-base-uncased,coreml/fill-mask/float32_model.mlpackage/Manifest.json,other,False,not in our signed subset
+google-bert/bert-base-uncased,flax_model.msgpack,weights,False,not in our signed subset; weights also stored in 7 formats
+google-bert/bert-base-uncased,model.onnx,weights,False,not in our signed subset; weights also stored in 7 formats
+google-bert/bert-base-uncased,model.safetensors,weights,True,"in the manifest, same SHA-256 as the Hub file; weights also stored in 7 formats"
+google-bert/bert-base-uncased,pytorch_model.bin,weights,False,not in our signed subset; weights also stored in 7 formats
+google-bert/bert-base-uncased,rust_model.ot,weights,False,not in our signed subset; weights also stored in 7 formats
+google-bert/bert-base-uncased,tf_model.h5,weights,False,not in our signed subset; weights also stored in 7 formats
+google-bert/bert-base-uncased,tokenizer.json,tokenizer,True,in the manifest (small file: the Hub gives no SHA-256 to compare); one of 3 tokenizer files
+google-bert/bert-base-uncased,tokenizer_config.json,tokenizer,True,in the manifest (small file: the Hub gives no SHA-256 to compare); one of 3 tokenizer files
+google-bert/bert-base-uncased,vocab.txt,tokenizer,True,in the manifest (small file: the Hub gives no SHA-256 to compare); one of 3 tokenizer files
+mistralai/Mistral-7B-v0.1,.gitattributes,other,False,ignored by default (git-related path or signature file)
+mistralai/Mistral-7B-v0.1,README.md,documentation,True,would be covered if the whole repository were signed (default options)
+mistralai/Mistral-7B-v0.1,config.json,config,True,would be covered if the whole repository were signed (default options)
+mistralai/Mistral-7B-v0.1,generation_config.json,config,True,would be covered if the whole repository were signed (default options)
+mistralai/Mistral-7B-v0.1,model-00001-of-00002.safetensors,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+mistralai/Mistral-7B-v0.1,model-00002-of-00002.safetensors,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+mistralai/Mistral-7B-v0.1,model.safetensors.index.json,config,True,would be covered if the whole repository were signed (default options)
+mistralai/Mistral-7B-v0.1,pytorch_model-00001-of-00002.bin,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+mistralai/Mistral-7B-v0.1,pytorch_model-00002-of-00002.bin,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+mistralai/Mistral-7B-v0.1,pytorch_model.bin.index.json,config,True,would be covered if the whole repository were signed (default options)
+mistralai/Mistral-7B-v0.1,special_tokens_map.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+mistralai/Mistral-7B-v0.1,tokenizer.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+mistralai/Mistral-7B-v0.1,tokenizer.model,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+mistralai/Mistral-7B-v0.1,tokenizer_config.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-bert-2048,.gitattributes,other,False,ignored by default (git-related path or signature file)
+nomic-ai/nomic-bert-2048,README.md,documentation,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-bert-2048,config.json,config,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-bert-2048,configuration_hf_nomic_bert.py,code,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-bert-2048,model.safetensors,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-bert-2048,modeling_hf_nomic_bert.py,code,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-bert-2048,pytorch_model.bin,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-bert-2048,special_tokens_map.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-bert-2048,tokenizer.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-bert-2048,tokenizer_config.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-bert-2048,vocab.txt,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-embed-text-v1.5,.gitattributes,other,False,ignored by default (git-related path or signature file)
+nomic-ai/nomic-embed-text-v1.5,1_Pooling/config.json,other,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-embed-text-v1.5,README.md,documentation,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-embed-text-v1.5,config.json,config,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-embed-text-v1.5,config_sentence_transformers.json,other,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-embed-text-v1.5,model.safetensors,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,modules.json,other,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-embed-text-v1.5,onnx/model.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,onnx/model_bnb4.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,onnx/model_fp16.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,onnx/model_int8.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,onnx/model_q4.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,onnx/model_q4f16.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,onnx/model_quantized.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,onnx/model_uint8.onnx,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+nomic-ai/nomic-embed-text-v1.5,sentence_bert_config.json,config,True,would be covered if the whole repository were signed (default options)
+nomic-ai/nomic-embed-text-v1.5,special_tokens_map.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-embed-text-v1.5,tokenizer.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-embed-text-v1.5,tokenizer_config.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-embed-text-v1.5,vocab.txt,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+nomic-ai/nomic-embed-text-v1.5,nomic-ai/nomic-bert-2048 (remote code),code,False,"loaded at run time from another repository (auto_map), outside this repository's manifest"
+teknium/OpenHermes-2.5-Mistral-7B,.gitattributes,other,False,ignored by default (git-related path or signature file)
+teknium/OpenHermes-2.5-Mistral-7B,README.md,documentation,True,would be covered if the whole repository were signed (default options)
+teknium/OpenHermes-2.5-Mistral-7B,added_tokens.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+teknium/OpenHermes-2.5-Mistral-7B,config.json,config,True,would be covered if the whole repository were signed (default options)
+teknium/OpenHermes-2.5-Mistral-7B,generation_config.json,config,True,would be covered if the whole repository were signed (default options)
+teknium/OpenHermes-2.5-Mistral-7B,model-00001-of-00002.safetensors,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+teknium/OpenHermes-2.5-Mistral-7B,model-00002-of-00002.safetensors,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+teknium/OpenHermes-2.5-Mistral-7B,model.safetensors.index.json,config,True,would be covered if the whole repository were signed (default options)
+teknium/OpenHermes-2.5-Mistral-7B,pytorch_model-00001-of-00002.bin,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+teknium/OpenHermes-2.5-Mistral-7B,pytorch_model-00002-of-00002.bin,weights,True,would be covered if the whole repository were signed (default options); weights also stored in 2 formats
+teknium/OpenHermes-2.5-Mistral-7B,pytorch_model.bin.index.json,config,True,would be covered if the whole repository were signed (default options)
+teknium/OpenHermes-2.5-Mistral-7B,special_tokens_map.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+teknium/OpenHermes-2.5-Mistral-7B,tokenizer.model,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+teknium/OpenHermes-2.5-Mistral-7B,tokenizer_config.json,tokenizer,True,would be covered if the whole repository were signed (default options); one of 4 tokenizer files
+teknium/OpenHermes-2.5-Mistral-7B,transformers_inference.py,code,True,would be covered if the whole repository were signed (default options)

@@ -1,0 +1,58 @@
+{
+  "partial": false,
+  "snapshot": {
+    "listing_started_utc": "2026-12-03T23:05:32+00:00",
+    "listing_finished_utc": "2026-12-03T23:59:04+00:00"
+  },
+  "repositories": 3292803,
+  "gated": 64482,
+  "without_file_list": 0,
+  "downloads_field": "recent downloads (not all-time), as returned by the Hub listing",
+  "downloads_distribution": {
+    "0": 1423039,
+    "1-9": 1003452,
+    "10-99": 662961,
+    "100-999": 164832,
+    "1k-10k": 29323,
+    "10k-100k": 6789,
+    "100k or more": 2407
+  },
+  "pipeline_tag_top15": {
+    "(none)": 2133139,
+    "text-generation": 446631,
+    "text-classification": 130481,
+    "text-to-image": 114863,
+    "reinforcement-learning": 82073,
+    "image-text-to-text": 50986,
+    "robotics": 42831,
+    "automatic-speech-recognition": 41038,
+    "token-classification": 31947,
+    "image-classification": 30992,
+    "feature-extraction": 22630,
+    "sentence-similarity": 20925,
+    "translation": 19666,
+    "fill-mask": 18632,
+    "question-answering": 14433
+  },
+  "pipeline_tag_other": 91536,
+  "pipeline_tag_distinct": 57,
+  "stratum_sizes": {
+    "top": 38519,
+    "middle": 1831245,
+    "tail": 1423039
+  },
+  "failures": {
+    "commits: git_error": 3,
+    "commits: gated_or_private": 19
+  },
+  "included": [
+    "every public model repository returned by /api/models during the listing",
+    "gated repositories (64482): their file names are public"
+  ],
+  "excluded": [
+    "datasets, Spaces and private repositories",
+    "repositories created after the listing started (sorted newest first)",
+    "repositories deleted or made private while the listing ran (not countable)",
+    "commits measure: repositories that could not be cloned (see failures)"
+  ]
+}
