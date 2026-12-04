@@ -1,0 +1,32 @@
+{
+  "started_utc": "2026-12-04T14:37:54+00:00",
+  "finished_utc": "2026-12-04T15:27:43+00:00",
+  "command": "python src/adoption_check.py",
+  "python": "3.13.18",
+  "requests": "2.34.2",
+  "partial": false,
+  "own_signature_check": {
+    "file": "stats/level1/model.sig",
+    "class": "oms",
+    "predicateType": "https://model_signing/signature/v1.0"
+  },
+  "repositories": 3141,
+  "files_checked": 6124,
+  "files_not_checked": 1021,
+  "repositories_per_class": {
+    "oms": 251,
+    "other_sigstore_bundle": 62,
+    "other_format": 2810,
+    "unreachable": 18
+  },
+  "files_per_class": {
+    "oms": 395,
+    "other_sigstore_bundle": 226,
+    "other_format": 5482,
+    "unreachable": 21
+  },
+  "predicate_types_found": {
+    "https://model_signing/signature/v1.0": 395
+  },
+  "note": "format check only: no signature was verified, an 'oms' file may still be invalid"
+}

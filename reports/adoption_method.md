@@ -29,10 +29,21 @@ How widely are (a) model signatures and (b) signed Git commits used on the Huggi
   1000 repositories per page). The commit hash pins every repository of the snapshot.
 - **Candidate:** a repository with at least one file named `model.sig` or ending with `.sig`,
   `.sigstore` or `.sigstore.json` (any folder, case-insensitive). Name only, no download.
-- **Confirmed OMS signature:** a candidate whose file is checked by hand and is a Sigstore bundle
-  (`mediaType` `application/vnd.dev.sigstore.bundle...`) with a `model_signing` predicate, like
-  our level 1 signature. Every candidate is listed in `stats/adoption/signature_candidates.csv`
-  with the result of this check.
+- **Confirmed OMS signature (format check):** a candidate with at least one file that is a
+  Sigstore bundle (JSON, `mediaType` starting with `application/vnd.dev.sigstore.bundle`) whose
+  base64 `dsseEnvelope.payload` has `predicateType` `https://model_signing/signature/v1.0`, like
+  our level 1 signature. **Changed after the full run:** this check was planned by hand, but with
+  3,141 candidates it is automated by `src/adoption_check.py` (written on 4 December 2026, after the
+  listing of 3 December). The rule above is unchanged; only who applies it changed. Its limits:
+  - it checks the **format only**: no signature is verified, so an `oms` file may be invalid,
+    expired or signed by anyone;
+  - per repository, every `model.sig`, `.sigstore` and `.sigstore.json` file is checked, but at
+    most 3 other `.sig` files; the number of files left unchecked is recorded per repository;
+  - files over 1 MB, gated or deleted files are classed `unreachable` and logged, not guessed;
+  - files are downloaded at the pinned commit, read only as bytes or JSON (never executed,
+    unpickled or saved), and the classifier must first recognise our own level 1 signature.
+  Results: `stats/adoption/signature_check.csv` (per file), `signature_check_repos.csv` (per
+  repository) and `signature_check_summary.json`, which lists every `predicateType` found.
 - **Completeness check of `siblings`:** for 20 repositories spread evenly over the listing, the
   set of file names from `siblings` is compared with the set from the full recursive file tree.
   If any differ, the measure is reported with that limit.
