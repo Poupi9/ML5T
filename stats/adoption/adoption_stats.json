@@ -4,26 +4,66 @@
     "listing_started_utc": "2026-12-03T23:05:32+00:00",
     "listing_finished_utc": "2026-12-03T23:59:04+00:00"
   },
-  "model_signature_candidates_census": {
+  "signature_files_census": {
     "top": {
       "population": 38519,
-      "candidates": 150,
-      "share": 0.003894
+      "candidates_by_file_name": 150,
+      "candidates_share": 0.00389418,
+      "confirmed_oms": 89,
+      "confirmed_oms_share": 0.00231055,
+      "other_sigstore_bundle": 8,
+      "other_format": 46,
+      "unreachable": 7,
+      "not_checked": 0
     },
     "middle": {
       "population": 1831245,
-      "candidates": 2857,
-      "share": 0.00156
+      "candidates_by_file_name": 2857,
+      "candidates_share": 0.00156014,
+      "confirmed_oms": 157,
+      "confirmed_oms_share": 8.573e-05,
+      "other_sigstore_bundle": 12,
+      "other_format": 2678,
+      "unreachable": 10,
+      "not_checked": 0
     },
     "tail": {
       "population": 1423039,
-      "candidates": 134,
-      "share": 9.4e-05
+      "candidates_by_file_name": 134,
+      "candidates_share": 9.416e-05,
+      "confirmed_oms": 5,
+      "confirmed_oms_share": 3.51e-06,
+      "other_sigstore_bundle": 42,
+      "other_format": 86,
+      "unreachable": 1,
+      "not_checked": 0
     },
     "all": {
       "population": 3292803,
-      "candidates": 3141,
-      "share": 0.000954
+      "candidates_by_file_name": 3141,
+      "candidates_share": 0.0009539,
+      "confirmed_oms": 251,
+      "confirmed_oms_share": 7.623e-05,
+      "other_sigstore_bundle": 62,
+      "other_format": 2810,
+      "unreachable": 18,
+      "not_checked": 0
+    }
+  },
+  "signature_check_partial": false,
+  "confirmed_oms_accounts": {
+    "distinct": 80,
+    "top10": {
+      "ibm-granite": 87,
+      "rita-cohere": 23,
+      "JuliaKreutzerCohere": 11,
+      "stefanberger": 8,
+      "RedHatAI": 7,
+      "SZLHOLDINGS": 6,
+      "unsloth": 6,
+      "llmware": 4,
+      "Jeethu": 4,
+      "1-800-LLMs": 4
     }
   },
   "candidate_name_kinds": {
@@ -156,6 +196,7 @@
   },
   "notes": [
     "a gpgsig header shows a signature is present, not that it is valid",
-    "a signature-like file name is a candidate, not a verified OMS signature"
+    "candidates_by_file_name are file names only: they are not signed models",
+    "confirmed_oms: a Sigstore bundle whose DSSE payload has the OMS predicateType (format checked by src/adoption_check.py); the signature itself was not verified"
   ]
 }
