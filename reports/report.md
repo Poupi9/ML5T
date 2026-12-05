@@ -57,7 +57,7 @@ By default, the signature ignores a few Git paths. Verification must fail if the
 - Sections 2.1.3.2 and 2.1.4.2 describe how to verify inclusion and consistency proofs.
 - The RFC also describes a threat: a log can show different views to different clients. A client that checks proofs alone does not remove this threat.
 
-**Adoption.** Jiang et al. [7] studied model reuse on Hugging Face. They measured GPG commit signing, among other risks. They found 132 signed repositories out of 63,182 (0.21 %). Their study predates model signing. It measures commits, not model signatures. We use it as a point of comparison, not as a trend. We collect our own data through the public Hub interfaces [8].
+**Adoption.** Jiang et al. [7] studied model reuse on Hugging Face. They measured GPG commit signing, among other risks. In a snapshot of August 2022, they found 132 signed repositories out of 63,182 (0.21 %). They relied on the verification tag that Hugging Face shows on signed commits. Their study predates model signing. It measures commits, not model signatures. We use it as a point of comparison, not as a trend. We collect our own data through the public Hub interfaces [8].
 
 > **To be completed:** present TUF, PEP 458 and in-toto, and discuss them with the protocol of Section 6.
 
@@ -77,6 +77,7 @@ Every security statement in this report refers to one of these attackers.
 |---|---|
 | Machine A | MacBook Air, Apple M1, 8 GB, macOS 26.7.3, Python 3.14.3. We used it to sign the model, run the Rekor verifier, run the tampering experiments and inventory `bert` and `distilbert` base. |
 | Machine B | Lenovo laptop, Windows 11, Python 3.15.2, git 2.42.0. We ran the other inventories and the adoption scan. |
+| Environment C | Linux, Python 3.13 (hardware not recorded). We ran `tamper_demo.py` (`torch` 2.15.0+cpu, `transformers` 5.18.0) and `adoption_check.py` there. `requirements.txt` pins `torch` 2.14.1 for this Python version, so the tampering run differs from the pin. |
 | Libraries | `model-signing` 1.1.1, `sigstore` 4.5.0, `cryptography` 50.0.2, `huggingface_hub` 1.33.0, `requests` 2.34.2, `tokenizers` 0.23.2. `requirements.txt` pins them all. |
 
 We ran the six inventories of machine B again on machine A, at the same commits. The results were identical, except the collection date and the download counts.
@@ -100,6 +101,8 @@ The folder `stats/inventory/` contains the full hashes.
 
 `src/inventory.py` asks the Hub for the file list of a pinned commit. For each file, it records the size, the Git blob identifier and, for large (LFS) files, the SHA-256 digest. It does not download the weights. It only downloads `config.json`, to read `auto_map`. It recognises file categories and signature files from their *names* only.
 
+Two scripts then work on these inventories, without network access. `src/coverage.py` marks each file as covered or not. It uses the real manifest for `bert-base-uncased`. For the other repositories, it applies the default ignored paths of `model_signing` 1.1.1. `src/lineage.py` compares a derived repository with its base, file by file, using the digests.
+
 ### 4.4 Signature
 
 We found no file named like a signature in `google-bert/bert-base-uncased`. **We created the signature studied here.**
@@ -118,6 +121,8 @@ model_signing sign sigstore models/bert-base-uncased --signature stats/level1/mo
 - **Experiment B (attacker A2).** We apply the change first. We sign the modified folder. We verify it.
 
 We give the expected signer identity on the command line. The script never reads it from the signature being checked. We ran each experiment once. The outcome is a comparison of digests, not a statistical measurement.
+
+**Effect on predictions.** `src/tamper_demo.py` uses the sentiment classifier `distilbert-base-uncased-finetuned-sst-2-english`. It swaps the lines of "good" and "bad" in `vocab.txt`, which swaps their identifiers. It classifies 30 sentences that contain one of these words, and 25 control sentences, before and after. It then saves the modified tokenizer into a new folder with `save_pretrained`, as a derived model would.
 
 ### 4.6 Rekor proofs
 
@@ -157,6 +162,8 @@ We wrote the method (`reports/adoption_method.md`) before the full run. `src/ado
 - **Limit.** A `gpgsig` header shows that a signature is present. It does not show that the signature is valid.
 - **Estimates.** We give the proportion per stratum with its 95 % Wilson interval. We weight the global value by stratum size.
 - **Failures.** We log failed clones. We exclude them from the denominator and do not replace them.
+- **Format check (all candidates).** `src/adoption_check.py` downloads the candidate files at the pinned commit. A file is *OMS* if it is a Sigstore bundle whose DSSE payload has the predicate type `https://model_signing/signature/v1.0`. The script checks every `model.sig`, `.sigstore` and `.sigstore.json` file, and at most three other `.sig` files per repository, up to 1 MB each. It verifies no signature. We had planned a manual check. We automated it after the full run.
+- **No signature.** A sampled repository has no signature if no commit carries a `gpgsig` header and no file is OMS (see the Appendix).
 
 For $k$ successes among $m$ and $z = 1.96$, the Wilson interval is:
 
@@ -166,16 +173,16 @@ $$\frac{k + z^2/2}{m + z^2} \;\pm\; \frac{z}{m+z^2}\sqrt{\frac{k(m-k)}{m} + \fra
 
 ### 5.1 What the repositories contain (11.1)
 
-| Repository | Files | GB | Weight files | Tokenizer files | `.py` files |
-|---|---:|---:|---:|---:|---:|
-| distilbert-base-uncased | 12 | 1.53 | 5 | 3 | 0 |
-| distilbert SST-2 | 17 | 1.34 | 5 | 4 | 0 |
-| bert-base-uncased | 16 | 3.45 | 7 | 3 | 0 |
-| Mistral-7B-v0.1 | 14 | 29.49 | 4 | 4 | 0 |
-| OpenHermes-2.5-Mistral-7B | 15 | 28.97 | 4 | 4 | 1 |
-| OpenHermes GGUF | 15 | 54.97 | 12 | 0 | 0 |
-| nomic-embed-text-v1.5 | 20 | 2.22 | 9 | 4 | 0 |
-| nomic-bert-2048 | 11 | 1.10 | 2 | 4 | 2 |
+| Repository | Files | GB | Weight files | Weight formats | Tokenizer files | `.py` files |
+|---|---:|---:|---:|---:|---:|---:|
+| distilbert-base-uncased | 12 | 1.53 | 5 | 5 | 3 | 0 |
+| distilbert SST-2 | 17 | 1.34 | 5 | 5 | 4 | 0 |
+| bert-base-uncased | 16 | 3.45 | 7 | 7 | 3 | 0 |
+| Mistral-7B-v0.1 | 14 | 29.49 | 4 | 2 | 4 | 0 |
+| OpenHermes-2.5-Mistral-7B | 15 | 28.97 | 4 | 2 | 4 | 1 |
+| OpenHermes GGUF | 15 | 54.97 | 12 | 1 | 0 | 0 |
+| nomic-embed-text-v1.5 | 20 | 2.22 | 9 | 2 | 4 | 0 |
+| nomic-bert-2048 | 11 | 1.10 | 2 | 2 | 4 | 2 |
 
 None of these eight repositories contains a file named like a signature.
 
@@ -183,17 +190,27 @@ Several repositories publish the same model in several formats. For example, `be
 
 ### 5.2 What a manifest covers
 
-Our signature covers five files: `config.json`, `model.safetensors`, `tokenizer.json`, `tokenizer_config.json` and `vocab.txt`. The repository has 16 files. We therefore sign about 0.44 GB out of 3.45 GB.
+Our signature covers five files: `config.json`, `model.safetensors`, `tokenizer.json`, `tokenizer_config.json` and `vocab.txt`. The repository has 16 files. We therefore sign about 0.44 GB out of 3.45 GB (12.8 % of the bytes).
 
 The manifest does not list `pytorch_model.bin`, `tf_model.h5`, `model.onnx`, `flax_model.msgpack`, `rust_model.ot` or the CoreML files. Under A1, our signature says nothing about these files. It does not protect a user who loads one of these formats.
 
 According to the specification, verifying the full repository would fail because of the unlisted files, unless the user ignores them. We did not test this case.
 
+**Full signature.** We computed what a signature of a whole repository would cover by default. In the seven other repositories, only `.gitattributes` would stay outside. A full signature would therefore cover every model file of the folder. This is a computation, not a signature that we made. The full matrix is in `stats/coverage.csv`.
+
 **Code outside the folder.** The `auto_map` of `nomic-ai/nomic-embed-text-v1.5` points to two Python modules. These modules are in *another* repository, `nomic-ai/nomic-bert-2048`. The reference has no commit hash. A signature of the first folder cannot list these two files.
 
 Under A1, an attacker who can modify the second repository can change the code that the user is asked to execute. The signature of the first repository stays valid. We deduce this from the configuration. We did not load or modify the code.
 
-> **To be completed:** give the coverage matrix of all repositories (`coverage.py`), compare derived and base models (`lineage.py`), and measure the effect of the tokenizer change on predictions and its propagation (`tamper_demo.py`).
+**Derived models.** We compared three derived repositories with their base.
+
+| Derived (base) | Identical | Modified | Added | Removed |
+|---|---:|---:|---:|---:|
+| distilbert SST-2 (distilbert base) | 1 | 8 | 8 | 3 |
+| OpenHermes (Mistral-7B) | 2 | 11 | 2 | 1 |
+| OpenHermes GGUF (OpenHermes) | 0 | 3 | 12 | 12 |
+
+No derived repository keeps a weight file of its base. A signature of the base therefore says nothing about the derived model. The derived model needs its own signature. Our manifest format contains no reference to a base model.
 
 ### 5.3 Tampering after and before signing
 
@@ -212,6 +229,17 @@ The file `stats/experiments/B_model.sig` contains the signature of experiment B 
 **Under A2, the signature gives no protection.** The modified model has a valid signature from the expected identity. Yet the model receives the token of "bad" when the user writes "good".
 
 A signature binds an identity to bytes. It does not say whether these bytes are sound. In experiment B, `tokenizer.json` also contradicts `vocab.txt`. The verification does not check this consistency.
+
+**Effect on predictions.** The swap in `vocab.txt` changes the behaviour of the classifier. The weight file stays identical to the Hub file, byte for byte.
+
+| Sentences | Predictions changed |
+|---|---:|
+| with "good" or "bad" | 28 of 30 |
+| controls | 0 of 25 |
+
+For example, "This movie is good." moves from POSITIVE (0.9999) to NEGATIVE (0.9998). The sentences are a hand-written list, not a benchmark. We therefore do not generalise the 28 of 30. This change succeeds against a user who does not verify (outside A1), or if it happens before signing (A2).
+
+**Propagation.** The tokenizer saved with `save_pretrained` keeps the swap. The new folder contains no `vocab.txt`: the change now lives in `tokenizer.json`. A derived model that reuses this tokenizer would inherit the change. We did not fine-tune a model to show it.
 
 ### 5.4 Rekor inclusion and consistency (11.2)
 
@@ -256,9 +284,9 @@ However, the user only sees one line. This line does not show which log, tree si
 
 **What our script does not check.** It does not check the certificate chain, the signer identity, the DSSE signature, the model file digests, the envelope hash or the signed entry timestamp. It does not replace the official client.
 
-### 5.5 Adoption (11.3): data collected
+### 5.5 Adoption (11.3)
 
-We listed the Hub on 3 December 2026, from 23:05 to 23:59 UTC. We analysed the commits until 00:30 UTC on 4 December.
+We listed the Hub on 3 December 2026, from 23:05 to 23:59 UTC. We analysed the commits until 00:30 UTC on 4 December. We checked the candidate files on 4 December.
 
 | Quantity | Count |
 |---|---:|
@@ -271,34 +299,58 @@ We listed the Hub on 3 December 2026, from 23:05 to 23:59 UTC. We analysed the c
 | Repositories sampled for commits | 900 |
 | Failed clones | 22 |
 
+The dataset is very skewed. 43 % of the repositories have no recent download. Only 1.2 % have 1,000 or more. 65 % declare no `pipeline_tag`. The most frequent tag is `text-generation` (446,631 repositories). `stats/adoption/dataset_stats.json` gives the full distribution.
+
 **Included.** Public model repositories at the date of the listing.
 
-**Excluded.** Datasets, Spaces, private repositories, file contents and non-default branches.
+**Excluded.** Datasets, Spaces, private repositories and non-default branches. We read file contents only for the signature candidates.
 
 **Checks.** We compared the listing with the full file tree on 20 repositories spread over the listing. The file names matched in all cases.
 
 **Failures.** 19 of the 22 failed clones asked for credentials (gated, private or removed repository). The other 3 failed with a Git `packfile` error.
 
-**Candidates are not signatures.** Among the 3,141 candidates, only 178 contain a file named `model.sig`, and 69 contain a `.sigstore` or `.sigstore.json` file. Many other `.sig` files have unrelated names, such as `tensors.map.sig`. **The number 3,141 is not a number of signed models.**
+**Model signatures (census).**
 
-**Signed commits.**
+| Stratum | Repositories | Candidates (file name) | OMS format | Share with OMS format |
+|---|---:|---:|---:|---:|
+| top | 38,519 | 150 | 89 | 0.23 % |
+| middle | 1,831,245 | 2,857 | 157 | 0.0086 % |
+| tail | 1,423,039 | 134 | 5 | 0.00035 % |
+| all | 3,292,803 | 3,141 | **251** | 0.0076 % |
 
-| Stratum | Cloned | Platform-signed | Publisher-signed | Share | 95 % Wilson interval |
-|---|---:|---:|---:|---:|---|
-| top | 292 | 253 | 2 | 0.68 % | 0.19 to 2.46 % |
-| middle | 298 | 257 | 1 | 0.34 % | 0.06 to 1.88 % |
-| tail | 288 | 250 | 1 | 0.35 % | 0.06 to 1.94 % |
-| weighted | | | | 0.34 % | |
+This is a census, so we give no confidence interval. **We checked the format only. We verified none of these signatures.**
 
-Each count is a number of repositories with at least one commit of the class. The data are in `stats/adoption/`.
+- The other candidates are 62 other Sigstore bundles, 2,810 files of another format and 18 unreachable repositories. One account, `Thireus`, holds 2,535 candidates; none of them is a Sigstore bundle.
+- The 251 repositories belong to 80 accounts. `ibm-granite` holds 87. The five largest accounts hold 136 (54 %).
+- 139 of the 395 OMS files are not named `model.sig`.
+- We left 1,021 extra `.sig` files unchecked. They could add at most 29 repositories. The unreachable repositories remain unknown.
 
-**Interpretation.** Most repositories carry at least one signed commit. Almost always, the platform made this signature. A count of all `gpgsig` headers would therefore suggest widespread signing. In fact, signing by publishers is rare.
+A file name is a bad measure: it overstates OMS adoption more than twelve times. OMS is used, but rarely, and by few publishers.
 
-Only four repositories are positive. The intervals are therefore wide and they overlap. We cannot claim any difference between strata.
+**Commit signatures and absence of signature (sample).**
 
-We cloned the four positive repositories again. We confirmed PGP signature headers on commits with a non-platform committer. We did not verify the keys or the validity of the signatures.
+| Stratum | Cloned | Platform-signed | Publisher-signed | 95 % Wilson interval | No signature | 95 % Wilson interval |
+|---|---:|---:|---:|---|---:|---|
+| top | 292 | 253 | 2 (0.68 %) | 0.19 to 2.46 % | 38 (13.0 %) | 9.6 to 17.4 % |
+| middle | 298 | 257 | 1 (0.34 %) | 0.06 to 1.88 % | 41 (13.8 %) | 10.3 to 18.1 % |
+| tail | 288 | 250 | 1 (0.35 %) | 0.06 to 1.94 % | 37 (12.8 %) | 9.5 to 17.2 % |
+| weighted | | | 0.34 % | about 0.06 to 1.91 % | 13.4 % | |
 
-> **To be completed:** check the format of the candidates (`adoption_check.py`), produce the chart with intervals and the dataset distribution (`adoption_stats.py`), and compare with Jiang et al.
+Each count is a number of repositories. The platform and publisher columns count repositories with at least one commit of the class. The data are in `stats/adoption/`.
+
+![Adoption of signing on the Hub](../stats/adoption/adoption_intervals.png)
+
+*Left: publisher-signed commits, with the value of Jiang et al. (dashed line). Right: signature candidates and confirmed OMS formats, on a logarithmic scale.*
+
+**Interpretation.** Most repositories carry a signed commit, but the platform made this signature. A count of all `gpgsig` headers would suggest widespread signing. In fact, signing by publishers is rare. About one repository in eight carries no signature at all.
+
+Only four repositories have a publisher signature. The intervals are therefore wide and they overlap. We cannot claim any difference between strata. We cloned the four repositories again and confirmed PGP signature headers. We did not verify the keys or the signatures.
+
+**Comparison with Jiang et al.** Our estimate (0.34 %) and their value (0.21 %, [7]) have the same order of magnitude.
+
+- We can conclude that publisher signing of commits is still rare.
+- We cannot conclude any trend. Their value lies inside our interval. The populations and the methods differ: they counted verified commits in 2022; we count signature headers in 2026.
+- We cannot compare model signatures. Their study predates them.
 
 ## 6. Verification protocol (11.4)
 
@@ -328,7 +380,7 @@ The tools set these parameters. We read them from our two signatures and from th
 | Tool | Parts |
 |---|---|
 | Claude Code (Claude Sonnet 5.5) | `inventory.py`, `download_model.py`, `verify_rekor.py`, `signature_experiments.py`, scope and problem log, merge review, draft of this report |
-| Claude (claude.ai, Claude Opus 5.5) | method of 11.3, `adoption_scan.py`, check of the inventories |
+| Claude (claude.ai, Claude Opus 5.5) | method of 11.3, `adoption_scan.py`, `adoption_check.py`, `adoption_stats.py`, `coverage.py`, `lineage.py`, `tamper_demo.py`, comparison with Jiang et al., README, check of the inventories |
 
 The file `reports/ai_usage.md` details the tasks of the second author.
 
@@ -361,10 +413,35 @@ python src/signature_experiments.py a --identity "$ID"
 python src/signature_experiments.py b-prepare
 python src/signature_experiments.py b-verify --identity "$ID"   # uses our committed signature
 python src/verify_rekor.py
+
+python src/coverage.py             # no network
+python src/lineage.py              # no network
+python src/tamper_demo.py          # about 270 MB
+
 python src/adoption_scan.py all    # about 1 h 30; results differ as the Hub changes
+python src/adoption_check.py       # resumes from the committed signature_check.csv
+python src/adoption_stats.py       # needs the raw listing in data/ (full scan)
 ```
 
-The Rekor verifier and the experiments overwrite their result files in `stats/`. Times and tree sizes change between runs.
+Most scripts overwrite their result files in `stats/`. Times, tree sizes and Hub counts change between runs. `README.md` gives the details.
+
+The share of sampled repositories with no signature (Section 5.5) comes from two committed files:
+
+```python
+import csv
+size = {"top": 38519, "middle": 1831245, "tail": 1423039}
+oms = {r["repository"] for r in csv.DictReader(open("stats/adoption/signature_check.csv")) if r["class"] == "oms"}
+rows = [r for r in csv.DictReader(open("stats/adoption/commits.csv")) if r["status"] == "ok"]
+total = 0
+for s in size:
+    ok = [r for r in rows if r["stratum"] == s]
+    none = [r for r in ok if r["platform_signed"] == r["publisher_signed"] == "0" and r["repo_id"] not in oms]
+    total += size[s] / sum(size.values()) * len(none) / len(ok)
+    print(s, len(none), len(ok))
+print("weighted", total)
+```
+
+The intervals use the Wilson formula of Section 4.7.
 
 ## References
 
@@ -374,5 +451,5 @@ The Rekor verifier and the experiments overwrite their result files in `stats/`.
 4. Sigstore. *model-transparency*. <https://github.com/sigstore/model-transparency>
 5. *DSSE: Dead Simple Signing Envelope, protocol*. <https://github.com/secure-systems-lab/dsse/blob/master/protocol.md>
 6. Sigstore. *Documentation, overview*. <https://docs.sigstore.dev/about/overview/>
-7. W. Jiang et al. *An Empirical Study of Pre-Trained Model Reuse in the Hugging Face Deep Learning Model Registry*. ICSE, 2023. <https://arxiv.org/abs/2303.02552>
+7. W. Jiang et al. *An Empirical Study of Pre-Trained Model Reuse in the Hugging Face Deep Learning Model Registry*. ICSE, 2023, pp. 2463–2475. doi:10.1109/ICSE48619.2023.00206. <https://arxiv.org/abs/2303.02552>
 8. Hugging Face. *Hub client library documentation*. <https://huggingface.co/docs/huggingface_hub>
