@@ -35,16 +35,14 @@ def split(index, size):
     return inner, bin(index >> inner).count("1")
 
 
-def inclusion_root(leaf, index, size, path, swap=False):
-    """Climb from the leaf to the root. swap=True is only for a negative test."""
+def inclusion_root(leaf, index, size, path):
+    """Climb from the leaf to the root. None if the index or the proof length is impossible."""
     inner, border = split(index, size)
     if not 0 <= index < size or len(path) != inner + border:
         return None
     node = leaf
     for level, sibling in enumerate(path):
         sibling_on_left = level >= inner or (index >> level) & 1
-        if swap and level == 0:
-            sibling_on_left = not sibling_on_left
         node = node_hash(sibling, node) if sibling_on_left else node_hash(node, sibling)
     return node
 
@@ -98,27 +96,58 @@ def verify(entry, key):
 
 
 def negative_tests(entry):
-    """Number of wrong inputs that are rejected (expected: 4)."""
-    body, index, size, path, root = (entry[k] for k in ("body", "index", "size", "path", "root"))
-    leaf = leaf_hash(body)
-    return sum([
-        inclusion_root(leaf_hash(flip(body)), index, size, path) != root, # one bit of the leaf
-        inclusion_root(leaf, index, size, path, swap=True) != root, # order at one level
-        inclusion_root(leaf, index ^ 1, size, path) != root, # wrong index
-        inclusion_root(leaf, index, size, path) != flip(root), # wrong root
-    ])
+    """Number of wrong inputs that do not rebuild the root (expected: 3)."""
+    leaf, index, path = leaf_hash(entry["body"]), entry["index"], entry["path"]
+    wrong_inputs = [
+        (leaf_hash(flip(entry["body"])), index, path), # one bit of the entry changed
+        (leaf, index, [flip(path[0])] + path[1:]),     # one bit of a proof hash changed
+        (leaf, index ^ 1, path),                       # wrong position, so wrong order
+    ]
+    return sum(inclusion_root(a, i, entry["size"], b) != entry["root"] for a, i, b in wrong_inputs)
+
+
+def our_entry(tlog):
+    """The log entry stored in our signature file (base64 fields)."""
+    proof = tlog["inclusionProof"]
+    return {"log_index": int(tlog["logIndex"]), "body": b64(tlog["canonicalizedBody"]),
+            "index": int(proof["logIndex"]), "size": int(proof["treeSize"]), "root": b64(proof["rootHash"]),
+            "path": [b64(h) for h in proof["hashes"]], "checkpoint": proof["checkpoint"]["envelope"]}
+
+
+def fetch_entry(log_index):
+    """One entry downloaded from Rekor (hex fields)."""
+    reply = requests.get(f"{REKOR}/entries", params={"logIndex": log_index}, timeout=30)
+    reply.raise_for_status()
+    e = next(iter(reply.json().values()))
+    if e["logIndex"] != log_index:
+        raise SystemExit(f"Rekor returned another entry than {log_index}")
+    p = e["verification"]["inclusionProof"]
+    return {"log_index": log_index, "body": b64(e["body"]), "index": p["logIndex"],
+            "size": p["treeSize"], "root": bytes.fromhex(p["rootHash"]),
+            "path": [bytes.fromhex(h) for h in p["hashes"]], "checkpoint": p["checkpoint"]}
+
+
+def check_consistency(ours, key):
+    """From the tree head stored in our signature to the log's head today."""
+    tree_id, old_size, old_root = read_checkpoint(ours["checkpoint"], key)
+    info = requests.get(REKOR, timeout=30).json()
+    head = next(h for h in [info] + (info.get("inactiveShards") or []) if h["treeID"] == tree_id)
+    _, new_size, new_root = read_checkpoint(head["signedTreeHead"], key)
+    reply = requests.get(f"{REKOR}/proof", timeout=30,
+                         params={"firstSize": old_size, "lastSize": new_size, "treeID": tree_id})
+    reply.raise_for_status()
+    path = [bytes.fromhex(h) for h in reply.json()["hashes"]]
+    return {"old_size": old_size, "old_root": old_root.hex(),
+            "new_size": new_size, "new_root": new_root.hex(), "proof": [h.hex() for h in path],
+            "consistent": is_consistent(old_size, new_size, old_root, new_root, path),
+            "wrong_root_rejected": not is_consistent(old_size, new_size, flip(old_root), new_root, path)}
 
 
 def main():
     bundle = json.loads((STATS / "level1" / "model.sig").read_text())
     tlog = bundle["verificationMaterial"]["tlogEntries"][0]
-    proof = tlog["inclusionProof"]
     key = load_log_key(tlog["logId"]["keyId"])
-
-    # Our own entry (base64 in the bundle).
-    ours = {"log_index": int(tlog["logIndex"]), "body": b64(tlog["canonicalizedBody"]),
-            "index": int(proof["logIndex"]), "size": int(proof["treeSize"]), "root": b64(proof["rootHash"]),
-            "path": [b64(h) for h in proof["hashes"]], "checkpoint": proof["checkpoint"]["envelope"]}
+    ours = our_entry(tlog)
 
     # Is this log entry really about our signature?
     payload_hash = hashlib.sha256(b64(bundle["dsseEnvelope"]["payload"])).hexdigest()
@@ -127,17 +156,10 @@ def main():
             and spec["signatures"][0]["signature"] == bundle["dsseEnvelope"]["signatures"][0]["sig"])
     print("Log entry matches our payload and signature:", same)
 
-    # Ten other entries of the same tree, chosen with a fixed seed (hex in the API).
-    entries = [ours]
+    # Our entry and ten earlier entries of the same tree, chosen with a fixed seed.
     first = ours["log_index"] - ours["index"]
-    for log_index in random.Random(2026).sample(range(first, ours["log_index"]), 10):
-        reply = requests.get(f"{REKOR}/entries", params={"logIndex": log_index}, timeout=30)
-        reply.raise_for_status()
-        e = next(iter(reply.json().values()))
-        p = e["verification"]["inclusionProof"]
-        entries.append({"log_index": log_index, "body": b64(e["body"]), "index": p["logIndex"],
-                        "size": p["treeSize"], "root": bytes.fromhex(p["rootHash"]),
-                        "path": [bytes.fromhex(h) for h in p["hashes"]], "checkpoint": p["checkpoint"]})
+    chosen = random.Random(2026).sample(range(first, ours["log_index"]), 10)
+    entries = [ours] + [fetch_entry(i) for i in chosen]
 
     rows = []
     for entry in entries:
@@ -160,25 +182,13 @@ def main():
         forged_rejected = True
     print("Modified checkpoint rejected:", forged_rejected)
 
-    # Consistency: from the tree head stored in our signature to the log's head today.
-    tree_id, old_size, old_root = read_checkpoint(ours["checkpoint"], key)
-    info = requests.get(REKOR, timeout=30).json()
-    head = next(h for h in [info] + (info.get("inactiveShards") or []) if h["treeID"] == tree_id)
-    _, new_size, new_root = read_checkpoint(head["signedTreeHead"], key)
-    reply = requests.get(f"{REKOR}/proof", timeout=30,
-                         params={"firstSize": old_size, "lastSize": new_size, "treeID": tree_id})
-    reply.raise_for_status()
-    path = [bytes.fromhex(h) for h in reply.json()["hashes"]]
-    result = {"old_size": old_size, "old_root": old_root.hex(),
-              "new_size": new_size, "new_root": new_root.hex(), "proof": [h.hex() for h in path],
-              "consistent": is_consistent(old_size, new_size, old_root, new_root, path),
-              "wrong_root_rejected": not is_consistent(old_size, new_size, flip(old_root), new_root, path)}
+    result = check_consistency(ours, key)
     (STATS / "rekor_consistency.json").write_text(json.dumps(result, indent=2) + "\n")
-    print(f"Consistency {old_size} -> {new_size}: {result['consistent']}, "
+    print(f"Consistency {result['old_size']} -> {result['new_size']}: {result['consistent']}, "
           f"wrong root rejected: {result['wrong_root_rejected']}")
 
     ok = (same and forged_rejected and result["consistent"] and result["wrong_root_rejected"]
-          and all(r["verified"] and r["negative_tests_rejected"] == 4 for r in rows))
+          and all(r["verified"] and r["negative_tests_rejected"] == 3 for r in rows))
     print("ALL CHECKS PASSED" if ok else "SOME CHECK FAILED")
     return 0 if ok else 1
 

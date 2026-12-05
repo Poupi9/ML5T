@@ -152,9 +152,9 @@ For each entry, the script runs four steps:
 
 The script takes the log's public key from the trusted root shipped with the `sigstore` package, not from the log. For our own entry, it also checks that the entry records the hash of our payload and our signature.
 
-**Data.** We verify our entry (log index 4232544628) and ten other entries of the same tree shard. We draw these ten entries among those preceding ours, with seed 2026. We time each verification 100 times and keep the median.
+**Data.** We verify our entry (log index 4232544628) and ten other entries of the same tree shard. We draw these ten entries among those preceding ours, with seed 2026. The script checks that Rekor returns the requested index. We time each verification 100 times and keep the median.
 
-**Negative tests.** For each entry, the script must reject four wrong inputs: one flipped bit in the leaf, one swapped concatenation, a wrong index and a wrong root. It must also reject a checkpoint with a modified size and a wrong old root.
+**Negative tests.** For each entry, the script must reject three wrong inputs: an entry with one flipped bit, a proof with one flipped bit, and a wrong index. It must also reject a checkpoint with a modified size and a wrong old root.
 
 ### 4.7 Adoption scan
 
@@ -251,27 +251,27 @@ For example, "This movie is good." moves from POSITIVE (0.9999) to NEGATIVE (0.9
 
 | Log index | Tree size | Proof length | Verified | Median time (µs) |
 |---:|---:|---:|:---:|---:|
-| 4232544628 (ours) | 4110640370 | 19 | yes | 145.4 |
-| 633520287 | 4110944724 | 32 | yes | 138.8 |
-| 1494079734 | 4110944733 | 32 | yes | 110.0 |
-| 2280192992 | 4110944781 | 32 | yes | 100.3 |
-| 4207889538 | 4110944798 | 31 | yes | 91.6 |
-| 2320166081 | 4110944820 | 32 | yes | 86.6 |
-| 2901599261 | 4110944845 | 32 | yes | 80.4 |
-| 3815578646 | 4110944869 | 32 | yes | 77.4 |
-| 4214795983 | 4110944883 | 31 | yes | 75.6 |
-| 562726154 | 4110944920 | 32 | yes | 73.9 |
-| 3919169873 | 4110944967 | 32 | yes | 74.9 |
+| 4232544628 (ours) | 4110640370 | 19 | yes | 147.4 |
+| 633520287 | 4148729772 | 32 | yes | 138.7 |
+| 1494079734 | 4148730375 | 32 | yes | 113.4 |
+| 2280192992 | 4148730419 | 32 | yes | 101.3 |
+| 4207889538 | 4148730448 | 31 | yes | 92.6 |
+| 2320166081 | 4148730456 | 32 | yes | 86.9 |
+| 2901599261 | 4148730462 | 32 | yes | 80.7 |
+| 3815578646 | 4148730465 | 32 | yes | 79.2 |
+| 4214795983 | 4148730471 | 31 | yes | 76.6 |
+| 562726154 | 4148730479 | 32 | yes | 74.7 |
+| 3919169873 | 4148730486 | 32 | yes | 75.3 |
 
-Source: `stats/rekor_runs.csv` (run of 3 December 2026). The first column gives Rekor's global index. The index inside the tree is different (4110640366 for our entry).
+Source: `stats/rekor_runs.csv` (run of 5 December 2026). The first column gives Rekor's global index. The index inside the tree is different (4110640366 for our entry).
 
-The script verified all 11 entries. It rejected the four negative tests of each entry. It also rejected the modified checkpoint.
+The script verified all 11 entries. It rejected the three negative tests of each entry. It also rejected the modified checkpoint.
 
 **Proof length.** A tree of about 4.1 billion leaves has a depth of 32. Most proofs contain 31 or 32 hashes. The cost of a membership check therefore grows with the logarithm of the log size. Our entry needs only 19 hashes ($\mathrm{inner}=5$, $\mathrm{border}=14$). At that time, it was near the right edge of the tree, which is incomplete.
 
 **Times.** The times include the ECDSA verification of the checkpoint. They decrease with the order of measurement, not with the proof length. This suggests a warm-up effect of the machine. We did not investigate it. We therefore read these times as an order of magnitude only (about $10^{-4}$ s).
 
-**Consistency.** We took the tree head stored in our signature (size 4110640370) and a later signed head (size 4110945025). A proof of 26 hashes rebuilt *both* roots. The script rejected a wrong old root. The file `stats/rekor_consistency.json` records this result.
+**Consistency.** We took the tree head stored in our signature (size 4110640370) and a later signed head (size 4148730501). A proof of 31 hashes rebuilt *both* roots. The script rejected a wrong old root. The file `stats/rekor_consistency.json` records this result.
 
 Under A3, this proof protects the entries covered by a head that we kept. If the log rewrote or removed one of them, the new tree would no longer contain the old root.
 
