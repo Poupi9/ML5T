@@ -59,7 +59,11 @@ By default, the signature ignores a few Git paths. Verification must fail if the
 
 **Adoption.** Jiang et al. [7] studied model reuse on Hugging Face. They measured GPG commit signing, among other risks. In a snapshot of August 2022, they found 132 signed repositories out of 63,182 (0.21 %). They relied on the verification tag that Hugging Face shows on signed commits. Their study predates model signing. It measures commits, not model signatures. We use it as a point of comparison, not as a trend. We collect our own data through the public Hub interfaces [8].
 
-> **To be completed:** present TUF, PEP 458 and in-toto, and discuss them with the protocol of Section 6.
+**TUF.** The Update Framework [9] protects the distribution of updates. Four roles sign metadata. *Root* names the trusted keys and thresholds. *Targets* describes the files. *Snapshot* lists the current versions of the targets metadata. *Timestamp* is signed often and points to the current snapshot. A client must not accept a lower version number or an expired file. The first root file must reach the client through a trusted channel.
+
+**PEP 458.** This accepted PEP [10] applies TUF to PyPI. The root and targets keys stay offline. The snapshot and timestamp keys are online. It recommends one year of validity for offline metadata and one day for online metadata. Its model does not protect users if an attacker compromises PyPI and its online keys. Developer signatures are left to a later proposal (PEP 480). We did not check how far PyPI has deployed it.
+
+**in-toto.** This framework [11] records how an artifact was produced. The project owner signs a *layout*: the expected steps and who may perform them. Each performer signs the inputs and outputs of its step. The client checks this chain against the layout. The specification states two limits that matter here. It does not stop the replay of an older, unexpired layout, and it recommends TUF for this. It does not stop an authorised performer who introduces a flaw without knowing it. OMS reuses the in-toto Statement format, but not the layout.
 
 ## 3. Attacker models
 
@@ -68,6 +72,8 @@ Every security statement in this report refers to one of these attackers.
 - **A1, modification after signing.** This attacker changes files after the signature. The files can be in the user's copy (mirror, storage, transfer) or outside the signed folder, if the model refers to them. The attacker cannot sign under the expected identity. The user knows this identity from a trusted source and really runs the verification.
 - **A2, modification before signing.** This attacker controls the content before the signature. Examples are a compromised build machine, a malicious contribution or the publisher.
 - **A3, dishonest log.** This attacker operates the log and holds its key. The attacker wants to rewrite or remove a published entry, or to show different histories to different clients.
+- **A4, replaying mirror.** This attacker controls the server that distributes the files. The attacker can serve an old version with its valid signature, or hide new versions. The attacker cannot sign.
+- **A5, stolen signer.** This attacker controls the account of one signer and can sign anything in this name. The attacker controls fewer signers than the threshold.
 
 ## 4. Method
 
@@ -354,7 +360,101 @@ Only four repositories have a publisher signature. The intervals are therefore w
 
 ## 6. Verification protocol (11.4)
 
-> **To be completed:** explain what a valid signature does not guarantee; design the protocol with sequence diagrams (coverage and pinning, rollback, key compromise, enforcement); compare it with TUF (PyPI) and in-toto.
+### 6.1 What a valid signature does not guarantee
+
+A valid signature shows who signed and that the listed files did not change. It shows nothing else.
+
+- **Behaviour and reliability.** The tampered model of experiment B verifies.
+- **Training data.** Our manifest says nothing about the data.
+- **Files outside the manifest.** Our signature covers 12.8 % of the bytes of `bert-base-uncased`.
+- **Verification itself.** Nothing forces a client to verify. In experiment A, the `tokenizers` library loaded the modified tokenizer without any error.
+
+### 6.2 Proposal
+
+We propose a simple protocol for the attackers A1, A3, A4 and A5. It adds no new cryptography: every signature is an OMS signature made with Sigstore. We did not implement it. We only tried the identity and digest checks (Section 5.3) and, separately, the consistency proof (Section 5.4).
+
+It uses three objects:
+
+- **Policy.** The names of three signers and a threshold of two. The user receives it once through a trusted channel, never from the mirror.
+- **Model signature.** One signer signs all the model files (`model.sig`).
+- **Catalogue.** A small file with a number, an expiry date, the approved commit hash, the digest of its manifest and the withdrawn releases. At least two signers sign it.
+
+The signature files stay outside the model folder.
+
+**Publication.**
+
+```mermaid
+sequenceDiagram
+    participant A as Signer A
+    participant B as Signer B
+    participant S as Sigstore and Rekor
+    participant H as Hub or mirror
+    A->>H: push the model files (commit C)
+    A->>S: sign all files of commit C
+    S-->>A: certificate and log entry (model.sig)
+    A->>S: sign catalogue number n+1
+    A->>B: send the catalogue for review
+    B->>H: check the files of commit C
+    B->>S: sign the same catalogue
+    A->>H: publish model.sig, catalogue and its two signatures
+```
+
+**Verification.**
+
+```mermaid
+sequenceDiagram
+    participant U as User program
+    participant V as Verifier
+    participant H as Hub or mirror
+    participant R as Rekor
+    U->>V: load model M
+    V->>H: get catalogue and signatures
+    V->>V: two listed signers, number not lower, not expired, not withdrawn
+    V->>H: download commit C into an empty folder
+    V->>V: listed signer, every digest, no extra file, no external code
+    V->>R: ask for a consistency proof from the kept tree head
+    R-->>V: proof and signed tree head
+    alt every check passes
+        V->>V: save catalogue number and tree head
+        V-->>U: load from the verified folder
+    else any check fails
+        V-->>U: refuse and name the failed check
+    end
+```
+
+### 6.3 The four questions of the subject
+
+| Question | Rule | Attacker |
+|---|---|---|
+| Coverage | Sign all files. Pin the commit hash, never `main` or a tag. Never ignore unsigned files. Refuse code loaded from another repository. | A1 |
+| Rollback | Refuse a catalogue number lower than the last one seen. Refuse an expired catalogue (30 days). Refuse a withdrawn release. | A4 |
+| Key compromise | Require two of three signers. To rotate or revoke, issue a new policy signed by two current signers, with a higher number. | A5 |
+| Enforcement | The loading program verifies after the download and before any load. Any failure blocks the load. There is no "continue anyway" option. | A1, A4 |
+| Dishonest log | Check the inclusion proof, and the consistency with the last tree head kept. | A3 |
+
+Sigstore keys are ephemeral. A "stolen key" therefore means a stolen signer account.
+
+### 6.4 What the protocol does not cover
+
+- A2: two careless or dishonest signers can approve a bad model.
+- Two or more stolen signers. The policy must then be replaced through the trusted channel.
+- A4 for 30 days: a mirror can serve the previous catalogue until it expires. A new user has no last number to compare.
+- A3 with a split view: this needs witnesses or monitors.
+- Training data, model behaviour and backdoors.
+- A compromised user machine, Fulcio or identity provider.
+- Availability: a mirror can always refuse to answer.
+
+### 6.5 Comparison with TUF and in-toto
+
+| Point | Our proposal | TUF [9], PyPI [10] | in-toto [11] |
+|---|---|---|---|
+| What is protected | one model release | all files of a repository | the production steps |
+| Old versions | number and expiry | version numbers and expiry per role | old layouts only expire |
+| Freshness | signers sign again every 30 days | online timestamp role, one day on PyPI | not covered |
+| Stolen key | two of three | thresholds, separate roles, offline root | threshold per step |
+| Provenance | not covered | not covered | layout and signed records |
+
+**What our proposal misses.** TUF separates the key that proves freshness from the keys that approve content. Its window is therefore much shorter, without manual work. TUF also keeps a consistent view of many files and delegates trust; we handle one model at a time. in-toto can show *how* a model was produced. We cannot. Our protocol is smaller and easier to explain, but it is not a replacement for either.
 
 ## 7. Cryptographic choices
 
@@ -453,3 +553,6 @@ The intervals use the Wilson formula of Section 4.7.
 6. Sigstore. *Documentation, overview*. <https://docs.sigstore.dev/about/overview/>
 7. W. Jiang et al. *An Empirical Study of Pre-Trained Model Reuse in the Hugging Face Deep Learning Model Registry*. ICSE, 2023, pp. 2463–2475. doi:10.1109/ICSE48619.2023.00206. <https://arxiv.org/abs/2303.02552>
 8. Hugging Face. *Hub client library documentation*. <https://huggingface.co/docs/huggingface_hub>
+9. *The Update Framework Specification*, version 1.0.37. <https://theupdateframework.github.io/specification/latest/>
+10. T. K. Kuppusamy et al. *PEP 458: Secure PyPI downloads with signed repository metadata*. <https://peps.python.org/pep-0458/>
+11. *in-toto specification*, version 1.0. <https://github.com/in-toto/specification/blob/v1.0/in-toto-spec.md>
