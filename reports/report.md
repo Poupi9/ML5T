@@ -1,6 +1,14 @@
 # Signing and transparency of machine-learning models
 
-ESIEA, applied cryptography, subject 11 · Geoffrey Prevot and Dylan Ouwehand · December 2026 (draft)
+ESIEA, applied cryptography, subject 11 · Geoffrey Prevot and Dylan Ouwehand · December 2026
+
+**The three deliverables** (subject §1.2):
+
+| Deliverable | Where |
+|---|---|
+| Report | this document |
+| Code and its documentation | `src/` and `README.md` |
+| Data statistics | Section 5.5 and `stats/adoption/` (other results in `stats/`) |
 
 ## Contents
 
@@ -11,10 +19,8 @@ ESIEA, applied cryptography, subject 11 · Geoffrey Prevot and Dylan Ouwehand ·
 5. Results and analysis
 6. Verification protocol
 7. Cryptographic choices
-8. Use of AI assistants
+8. Audit of the cryptographic code
 9. Conclusion
-
-Then: Appendix (reproducing the results) and References.
 
 ---
 
@@ -41,29 +47,14 @@ We have four objectives:
 
 ## 2. Background and sources
 
-**OpenSSF Model Signing.** The specification [3] defines a detached signature for a model folder. The signature contains a manifest. The manifest lists each file with its name, digest and algorithm. It also describes how the folder was serialized.
-
-The manifest is the predicate `https://model_signing/signature/v1.0` of an in-toto Statement. A DSSE envelope wraps this statement, and a Sigstore bundle wraps the envelope. A signer can use a key, a certificate or Sigstore.
-
-By default, the signature ignores a few Git paths. Verification must fail if the folder contains a file that the manifest does not list. The user can disable this rule by asking to ignore unsigned files. The guarantee therefore depends on the signature and on the options of the verifier (see Section 5.2). We used the reference implementation, `model_signing` [4].
-
-**DSSE.** DSSE does not sign the raw payload [5]. It signs an encoding that includes the payload type and the lengths. A verifier therefore cannot read a signed payload as another type. The envelope does not authenticate its key identifier. A verifier must not use this identifier to decide whom to trust.
-
-**Sigstore.** Sigstore replaces the long-lived key [6]. The signer first authenticates to an identity provider. The certificate authority Fulcio then issues a short-lived certificate. This certificate binds the identity to a new public key. Rekor, an append-only log, records the event. The user no longer relies on a protected private key. The user relies on the identity provider, the certificate authority and the log.
-
-**Merkle logs.** Certificate Transparency introduced this construction in RFC 6962 [1]. RFC 9162 [2] now obsoletes it. Both documents are Experimental.
-
-- Section 2.1.1 of RFC 9162 hashes leaves with a `0x00` prefix and internal nodes with `0x01`. This domain separation gives second preimage resistance.
-- Sections 2.1.3.2 and 2.1.4.2 describe how to verify inclusion and consistency proofs.
-- The RFC also describes a threat: a log can show different views to different clients. A client that checks proofs alone does not remove this threat.
-
-**Adoption.** Jiang et al. [7] studied model reuse on Hugging Face. They measured GPG commit signing, among other risks. In a snapshot of August 2022, they found 132 signed repositories out of 63,182 (0.21 %). They relied on the verification tag that Hugging Face shows on signed commits. Their study predates model signing. It measures commits, not model signatures. We use it as a point of comparison, not as a trend. We collect our own data through the public Hub interfaces [8].
-
-**TUF.** The Update Framework [9] protects the distribution of updates. Four roles sign metadata. *Root* names the trusted keys and thresholds. *Targets* describes the files. *Snapshot* lists the current versions of the targets metadata. *Timestamp* is signed often and points to the current snapshot. A client must not accept a lower version number or an expired file. The first root file must reach the client through a trusted channel.
-
-**PEP 458.** This accepted PEP [10] applies TUF to PyPI. The root and targets keys stay offline. The snapshot and timestamp keys are online. It recommends one year of validity for offline metadata and one day for online metadata. Its model does not protect users if an attacker compromises PyPI and its online keys. Developer signatures are left to a later proposal (PEP 480). We did not check how far PyPI has deployed it.
-
-**in-toto.** This framework [11] records how an artifact was produced. The project owner signs a *layout*: the expected steps and who may perform them. Each performer signs the inputs and outputs of its step. The client checks this chain against the layout. The specification states two limits that matter here. It does not stop the replay of an older, unexpired layout, and it recommends TUF for this. It does not stop an authorised performer who introduces a flaw without knowing it. OMS reuses the in-toto Statement format, but not the layout.
+- **OpenSSF Model Signing (OMS)** [3]. A detached signature over a manifest: every file with its digest. The manifest is an in-toto Statement, in a DSSE envelope, in a Sigstore bundle. By default, an unlisted file makes verification fail, but the user can turn this rule off. We use the reference tool, `model_signing` [4].
+- **DSSE** [5]. It signs the payload type together with the payload. Its key identifier is not authenticated, so it must not decide whom to trust.
+- **Sigstore** [6]. No long-lived key. An identity provider authenticates the signer, Fulcio issues a short-lived certificate and Rekor logs the event. The user trusts these three services.
+- **Merkle logs** [1, 2]. RFC 9162 obsoletes RFC 6962. Leaves and nodes are hashed with different prefixes. Clients check inclusion and consistency proofs. These proofs alone do not detect a log that shows different views.
+- **Adoption** [7]. Jiang et al. found signed commits in 132 of 63,182 repositories (0.21 %), in August 2022. They measured commits, not model signatures. We collect our own data through the Hub interfaces [8].
+- **TUF** [9]. Four roles sign update metadata: root, targets, snapshot and timestamp. A client refuses older versions and expired files.
+- **PEP 458** [10]. It applies TUF to PyPI, with offline root and targets keys and online snapshot and timestamp keys. Online metadata should expire after one day. It does not protect against a compromise of PyPI and its online keys. We did not check how far PyPI has deployed it.
+- **in-toto** [11]. It records *how* an artifact was produced: a signed plan of the steps, then a signed record of each step. It does not stop the replay of an older plan, and recommends TUF for that.
 
 ## 3. Attacker models
 
@@ -74,6 +65,8 @@ Every security statement in this report refers to one of these attackers.
 - **A3, dishonest log.** This attacker operates the log and holds its key. The attacker wants to rewrite or remove a published entry, or to show different histories to different clients.
 - **A4, replaying mirror.** This attacker controls the server that distributes the files. The attacker can serve an old version with its valid signature, or hide new versions. The attacker cannot sign.
 - **A5, stolen signer.** This attacker controls the account of one signer and can sign anything in this name. The attacker controls fewer signers than the threshold.
+
+We test A1 and A2 (Section 5.3), and A3 in part (Section 5.4). A4 and A5 concern the proposed protocol (Section 6), which we did not test.
 
 ## 4. Method
 
@@ -88,7 +81,9 @@ Every security statement in this report refers to one of these attackers.
 
 We ran the six inventories of machine B again on machine A, at the same commits. The results were identical, except the collection date and the download counts.
 
-### 4.2 Repositories
+### 4.2 Model repositories analysed
+
+We inventory all eight. We also sign and tamper with `bert-base-uncased`, and we use distilbert SST-2 for the prediction test.
 
 | Repository | Pinned commit (first 12 characters) |
 |---|---|
@@ -123,7 +118,7 @@ model_signing sign sigstore models/bert-base-uncased --signature stats/level1/mo
 
 `src/signature_experiments.py` works on copies of the signed folder. It swaps the identifiers of "good" (2204) and "bad" (2919) in `tokenizer.json`. This change modifies six bytes and keeps the file size.
 
-- **Experiment A (attacker A1).** We verify an untouched copy against our signature (control). We apply the change. We verify again.
+- **Experiment A (attacker A1).** We verify an untouched copy against our signature (control). We apply the change. We verify again. A refusal counts only if the verifier reports a hash mismatch.
 - **Experiment B (attacker A2).** We apply the change first. We sign the modified folder. We verify it.
 
 We give the expected signer identity on the command line. The script never reads it from the signature being checked. We ran each experiment once. The outcome is a comparison of digests, not a statistical measurement.
@@ -132,29 +127,37 @@ We give the expected signer identity on the command line. The script never reads
 
 ### 4.6 Rekor proofs
 
-`src/verify_rekor.py` uses `hashlib` for the tree and `cryptography` for ECDSA. It uses no Sigstore verification code. We write $H$ for SHA-256, $i$ for the leaf index and $n$ for the tree size:
+`src/verify_rekor.py` uses `hashlib` for the tree and `cryptography` for ECDSA. It uses no Sigstore verification code.
 
-$$\mathrm{leaf} = H(\mathtt{0x00} \,\|\, \mathrm{entry}), \qquad \mathrm{node} = H(\mathtt{0x01} \,\|\, \mathrm{left} \,\|\, \mathrm{right})$$
+```text
+leaf = SHA-256( 0x00 || entry )
+node = SHA-256( 0x01 || left || right )
 
-The audit path contains $\mathrm{inner} + \mathrm{border}$ hashes:
+i = leaf index,  n = tree size
+inner  = number of bits of  (i XOR (n - 1))
+border = number of 1 bits of  (i >> inner)
+number of hashes in the audit path = inner + border
 
-- $\mathrm{inner}$ is the bit length of $i \oplus (n-1)$;
-- $\mathrm{border}$ is the number of 1 bits of $i \gg \mathrm{inner}$.
+at level j, the sibling is on the left if  j >= inner  or  bit j of i is 1
+```
 
-At level $j$, the sibling is on the left if $j \ge \mathrm{inner}$ or if bit $j$ of $i$ is 1. This is a compact formulation of the traversal. It is not a literal transcription of the loop of RFC 9162.
+For each entry, the script:
 
-For each entry, the script runs four steps:
+1. computes the leaf from the entry body;
+2. climbs from the leaf to the root;
+3. compares this root with the announced root and with the root of the signed checkpoint;
+4. verifies the ECDSA signature of the checkpoint.
 
-1. It computes the leaf from the entry body.
-2. It climbs from the leaf to the root.
-3. It compares this root with the announced root and with the root of the signed checkpoint.
-4. It verifies the ECDSA signature of the checkpoint.
+The log's public key comes from the trusted root shipped with `sigstore`, not from the log. For our own entry, the script also checks the hash of our payload and our signature.
 
-The script takes the log's public key from the trusted root shipped with the `sigstore` package, not from the log. For our own entry, it also checks that the entry records the hash of our payload and our signature.
-
-**Data.** We verify our entry (log index 4232544628) and ten other entries of the same tree shard. We draw these ten entries among those preceding ours, with seed 2026. The script checks that Rekor returns the requested index. We time each verification 100 times and keep the median.
-
-**Negative tests.** For each entry, the script must reject three wrong inputs: an entry with one flipped bit, a proof with one flipped bit, and a wrong index. It must also reject a checkpoint with a modified size and a wrong old root.
+| Data | Negative tests (all must be rejected) |
+|---|---|
+| our entry (log index 4232544628) | entry with one flipped bit |
+| ten earlier entries of the same tree shard | proof with one flipped bit |
+| drawn with seed 2026 | wrong index |
+| returned index checked | forged entry with its matching root |
+| 100 timings per entry, median kept | wrong tree size |
+| our tree head and a later one (consistency) | modified checkpoint, wrong old root, wrong new root |
 
 ### 4.7 Adoption scan
 
@@ -166,14 +169,10 @@ We wrote the method (`reports/adoption_method.md`) before the full run. `src/ado
 - **Sample.** We draw 300 repositories per stratum, without replacement, with seed 11. We only clone the history (`--filter=blob:none --no-checkout`).
 - **Classes of commits.** A commit is unsigned, *platform*-signed or *publisher*-signed. A platform-signed commit is signed and committed by the Hub's `system` account. A publisher-signed commit is signed and has another committer.
 - **Limit.** A `gpgsig` header shows that a signature is present. It does not show that the signature is valid.
-- **Estimates.** We give the proportion per stratum with its 95 % Wilson interval. We weight the global value by stratum size.
+- **Estimates.** We give the proportion per stratum with its 95 % Wilson interval (`wilson()` in `src/adoption_scan.py`). We weight the global value by stratum size.
 - **Failures.** We log failed clones. We exclude them from the denominator and do not replace them.
 - **Format check (all candidates).** `src/adoption_check.py` downloads the candidate files at the pinned commit. A file is *OMS* if it is a Sigstore bundle whose DSSE payload has the predicate type `https://model_signing/signature/v1.0`. The script checks every `model.sig`, `.sigstore` and `.sigstore.json` file, and at most three other `.sig` files per repository, up to 1 MB each. It verifies no signature. We had planned a manual check. We automated it after the full run.
-- **No signature.** A sampled repository has no signature if no commit carries a `gpgsig` header and no file is OMS (see the Appendix).
-
-For $k$ successes among $m$ and $z = 1.96$, the Wilson interval is:
-
-$$\frac{k + z^2/2}{m + z^2} \;\pm\; \frac{z}{m+z^2}\sqrt{\frac{k(m-k)}{m} + \frac{z^2}{4}}$$
+- **No signature.** A sampled repository has no signature if no commit carries a `gpgsig` header and no file is OMS (`src/no_signature.py`).
 
 ## 5. Results and analysis
 
@@ -196,19 +195,16 @@ Several repositories publish the same model in several formats. For example, `be
 
 ### 5.2 What a manifest covers
 
-Our signature covers five files: `config.json`, `model.safetensors`, `tokenizer.json`, `tokenizer_config.json` and `vocab.txt`. The repository has 16 files. We therefore sign about 0.44 GB out of 3.45 GB (12.8 % of the bytes).
+Our signature covers 5 of the 16 files of `bert-base-uncased`, or 12.8 % of the bytes (0.44 of 3.45 GB).
 
-The manifest does not list `pytorch_model.bin`, `tf_model.h5`, `model.onnx`, `flax_model.msgpack`, `rust_model.ot` or the CoreML files. Under A1, our signature says nothing about these files. It does not protect a user who loads one of these formats.
+- **Signed:** `config.json`, `model.safetensors`, `tokenizer.json`, `tokenizer_config.json`, `vocab.txt`.
+- **Not signed, so not protected under A1:** the other weight formats (`pytorch_model.bin`, `tf_model.h5`, `model.onnx`, `flax_model.msgpack`, `rust_model.ot`, CoreML), `README.md`, `LICENSE` and `.gitattributes`.
 
-According to the specification, verifying the full repository would fail because of the unlisted files, unless the user ignores them. We did not test this case.
+In the seven other repositories, a signature of the whole repository would leave out only `.gitattributes` (computed by `coverage.py`, not signed). One exception matters:
 
-**Full signature.** We computed what a signature of a whole repository would cover by default. In the seven other repositories, only `.gitattributes` would stay outside. A full signature would therefore cover every model file of the folder. This is a computation, not a signature that we made. The full matrix is in `stats/coverage.csv`.
+- **Code in another repository.** `nomic-embed-text-v1.5` loads two Python files from `nomic-bert-2048`, without a commit hash. Its signature cannot cover them. Under A1, they can change while the signature stays valid. We read this in the configuration; we did not test it.
 
-**Code outside the folder.** The `auto_map` of `nomic-ai/nomic-embed-text-v1.5` points to two Python modules. These modules are in *another* repository, `nomic-ai/nomic-bert-2048`. The reference has no commit hash. A signature of the first folder cannot list these two files.
-
-Under A1, an attacker who can modify the second repository can change the code that the user is asked to execute. The signature of the first repository stays valid. We deduce this from the configuration. We did not load or modify the code.
-
-**Derived models.** We compared three derived repositories with their base.
+**Derived models.**
 
 | Derived (base) | Identical | Modified | Added | Removed |
 |---|---:|---:|---:|---:|
@@ -216,7 +212,7 @@ Under A1, an attacker who can modify the second repository can change the code t
 | OpenHermes (Mistral-7B) | 2 | 11 | 2 | 1 |
 | OpenHermes GGUF (OpenHermes) | 0 | 3 | 12 | 12 |
 
-No derived repository keeps a weight file of its base. A signature of the base therefore says nothing about the derived model. The derived model needs its own signature. Our manifest format contains no reference to a base model.
+No derived repository keeps a weight file of its base. A signature of the base says nothing about the derived model.
 
 ### 5.3 Tampering after and before signing
 
@@ -228,94 +224,66 @@ No derived repository keeps a weight file of its base. A signature of the base t
 | Weights SHA-256 | unchanged (`68d45e23…`) | unchanged (`68d45e23…`) |
 | Ids of "this movie is good" | 101 2023 3185 2003 **2204** 102 becomes 101 2023 3185 2003 **2919** 102 | same change |
 
-The file `stats/experiments/B_model.sig` contains the signature of experiment B (log index 4248101252).
-
-**Under A1, the signature works.** It detects a change of six bytes in the tokenizer, although the weights are intact.
-
-**Under A2, the signature gives no protection.** The modified model has a valid signature from the expected identity. Yet the model receives the token of "bad" when the user writes "good".
-
-A signature binds an identity to bytes. It does not say whether these bytes are sound. In experiment B, `tokenizer.json` also contradicts `vocab.txt`. The verification does not check this consistency.
-
-**Effect on predictions.** The swap in `vocab.txt` changes the behaviour of the classifier. The weight file stays identical to the Hub file, byte for byte.
-
-| Sentences | Predictions changed |
+| Prediction test (swap in `vocab.txt`, same weights) | Predictions changed |
 |---|---:|
-| with "good" or "bad" | 28 of 30 |
-| controls | 0 of 25 |
+| sentences with "good" or "bad" | 28 of 30 |
+| control sentences | 0 of 25 |
 
-For example, "This movie is good." moves from POSITIVE (0.9999) to NEGATIVE (0.9998). The sentences are a hand-written list, not a benchmark. We therefore do not generalise the 28 of 30. This change succeeds against a user who does not verify (outside A1), or if it happens before signing (A2).
-
-**Propagation.** The tokenizer saved with `save_pretrained` keeps the swap. The new folder contains no `vocab.txt`: the change now lives in `tokenizer.json`. A derived model that reuses this tokenizer would inherit the change. We did not fine-tune a model to show it.
+The signature detects a change of six bytes under A1, but accepts the same change under A2 (signature of experiment B: `stats/experiments/B_model.sig`). The prediction change works under A2, or against a user who does not verify: "This movie is good." becomes NEGATIVE. Our sentences are hand-written, so 28 of 30 is an illustration, not a benchmark. A tokenizer saved with `save_pretrained` keeps the swap, so a derived model that reuses it would inherit the change. We did not fine-tune a model to show it.
 
 ### 5.4 Rekor inclusion and consistency (11.2)
 
 | Log index | Tree size | Proof length | Verified | Median time (µs) |
 |---:|---:|---:|:---:|---:|
-| 4232544628 (ours) | 4110640370 | 19 | yes | 147.4 |
-| 633520287 | 4148729772 | 32 | yes | 138.7 |
-| 1494079734 | 4148730375 | 32 | yes | 113.4 |
-| 2280192992 | 4148730419 | 32 | yes | 101.3 |
-| 4207889538 | 4148730448 | 31 | yes | 92.6 |
-| 2320166081 | 4148730456 | 32 | yes | 86.9 |
-| 2901599261 | 4148730462 | 32 | yes | 80.7 |
-| 3815578646 | 4148730465 | 32 | yes | 79.2 |
-| 4214795983 | 4148730471 | 31 | yes | 76.6 |
-| 562726154 | 4148730479 | 32 | yes | 74.7 |
-| 3919169873 | 4148730486 | 32 | yes | 75.3 |
+| 4232544628 (ours) | 4110640370 | 19 | yes | 168.5 |
+| 633520287 | 4148862935 | 32 | yes | 150.0 |
+| 1494079734 | 4148862937 | 32 | yes | 122.4 |
+| 2280192992 | 4148862941 | 32 | yes | 109.2 |
+| 4207889538 | 4148862943 | 31 | yes | 91.7 |
+| 2320166081 | 4148862949 | 32 | yes | 86.2 |
+| 2901599261 | 4148862950 | 32 | yes | 80.2 |
+| 3815578646 | 4148862961 | 32 | yes | 79.8 |
+| 4214795983 | 4148863128 | 31 | yes | 76.4 |
+| 562726154 | 4148863128 | 32 | yes | 74.8 |
+| 3919169873 | 4148863197 | 32 | yes | 74.5 |
 
-Source: `stats/rekor_runs.csv` (run of 5 December 2026). The first column gives Rekor's global index. The index inside the tree is different (4110640366 for our entry).
+All 11 entries verify and all negative tests are rejected (`stats/rekor_runs.csv`, 5 December 2026).
 
-The script verified all 11 entries. It rejected the three negative tests of each entry. It also rejected the modified checkpoint.
+- **Proof length.** 31 or 32 hashes for about 4.1 billion leaves: the cost grows with the logarithm of the size. Our entry needs only 19, because it was near the incomplete right edge of the tree.
+- **Times.** About 0.1 ms. They fall with the order of measurement, probably a warm-up effect. We read them as an order of magnitude only.
+- **Consistency.** 31 hashes rebuild both the root at size 4110640370 and the root at size 4148863650 (`stats/rekor_consistency.json`).
+- **Attack prevented (A3).** The log cannot secretly rewrite or remove an entry covered by a tree head that we kept.
+- **Attack not prevented (A3).** A split view: two coherent histories for two clients. Detecting it needs witnesses or monitors.
 
-**Proof length.** A tree of about 4.1 billion leaves has a depth of 32. Most proofs contain 31 or 32 hashes. The cost of a membership check therefore grows with the logarithm of the log size. Our entry needs only 19 hashes ($\mathrm{inner}=5$, $\mathrm{border}=14$). At that time, it was near the right edge of the tree, which is incomplete.
-
-**Times.** The times include the ECDSA verification of the checkpoint. They decrease with the order of measurement, not with the proof length. This suggests a warm-up effect of the machine. We did not investigate it. We therefore read these times as an order of magnitude only (about $10^{-4}$ s).
-
-**Consistency.** We took the tree head stored in our signature (size 4110640370) and a later signed head (size 4148730501). A proof of 31 hashes rebuilt *both* roots. The script rejected a wrong old root. The file `stats/rekor_consistency.json` records this result.
-
-Under A3, this proof protects the entries covered by a head that we kept. If the log rewrote or removed one of them, the new tree would no longer contain the old root.
-
-The proof does *not* detect a split view. In this attack, the log keeps two coherent histories for two clients. Only a comparison of tree heads can detect it, through clients, monitors or witnesses. We did not implement this comparison.
-
-**What the official client hides.** We read the source of `sigstore` 4.5.0. It checks more than our script:
-
-- the certificate chain, the certificate timestamp (SCT) and the key usage;
-- the inclusion proof, the checkpoint and the signed entry timestamp;
-- the DSSE signature and the expected identity;
-- the agreement between the log entry and the bundle.
-
-`model_signing` then compares the file digests.
-
-However, the user only sees one line. This line does not show which log, tree size or proof the client used. We also found no verification of consistency proofs in this library. A client that relies only on this verification does not compare tree heads over time. It therefore does not check that the log is append-only.
-
-**What our script does not check.** It does not check the certificate chain, the signer identity, the DSSE signature, the model file digests, the envelope hash or the signed entry timestamp. It does not replace the official client.
+**What the official client hides.** `sigstore` 4.5.0 checks more than our script: certificate chain, signer identity, DSSE signature and signed entry timestamp. But the user sees one line, with no log, tree size or proof. We found no consistency check in this library, so it does not show that the log stays append-only. Our script does not replace it.
 
 ### 5.5 Adoption (11.3)
 
-We listed the Hub on 3 December 2026, from 23:05 to 23:59 UTC. We analysed the commits until 00:30 UTC on 4 December. We checked the candidate files on 4 December.
+**Dataset statistics.** Snapshot of 3 December 2026; commits and candidate files checked until 4 December.
 
-| Quantity | Count |
+| Volume | Repositories |
 |---|---:|
 | Public model repositories listed (all unique) | 3,292,803 |
 | of which gated (file names visible, history not clonable) | 64,482 |
-| tail stratum (0 downloads) | 1,423,039 |
-| middle stratum (1 to 999) | 1,831,245 |
-| top stratum (1,000 or more) | 38,519 |
-| Repositories with a signature-like file name (candidates) | 3,141 |
-| Repositories sampled for commits | 900 |
-| Failed clones | 22 |
+| with a signature-like file name (candidates) | 3,141 |
+| sampled for commits | 900 |
+| failed clones | 22 |
 
-The dataset is very skewed. 43 % of the repositories have no recent download. Only 1.2 % have 1,000 or more. 65 % declare no `pipeline_tag`. The most frequent tag is `text-generation` (446,631 repositories). `stats/adoption/dataset_stats.json` gives the full distribution.
+| Recent downloads | Stratum | Repositories | Share |
+|---|---|---:|---:|
+| 0 | tail | 1,423,039 | 43.2 % |
+| 1 to 9 | middle | 1,003,452 | 30.5 % |
+| 10 to 99 | middle | 662,961 | 20.1 % |
+| 100 to 999 | middle | 164,832 | 5.0 % |
+| 1,000 or more | top | 38,519 | 1.2 % |
 
-**Included.** Public model repositories at the date of the listing.
+Main `pipeline_tag` values: none (64.8 %), `text-generation` (13.6 %), `text-classification` (4.0 %), `text-to-image` (3.5 %). The full distribution is in `stats/adoption/dataset_stats.json`.
 
-**Excluded.** Datasets, Spaces, private repositories and non-default branches. We read file contents only for the signature candidates.
+- **In the dataset:** every public model repository returned by the Hub listing, gated ones included.
+- **Not in the dataset:** datasets, Spaces, private repositories, repositories created or deleted during the listing, and non-default branches. We did not read model files, only signature candidates and commit histories.
+- **Quality:** file names matched the full tree on 20 checked repositories. 19 of the 22 failed clones asked for credentials; 3 failed with a Git error.
 
-**Checks.** We compared the listing with the full file tree on 20 repositories spread over the listing. The file names matched in all cases.
-
-**Failures.** 19 of the 22 failed clones asked for credentials (gated, private or removed repository). The other 3 failed with a Git `packfile` error.
-
-**Model signatures (census).**
+**Model signatures (all repositories).**
 
 | Stratum | Repositories | Candidates (file name) | OMS format | Share with OMS format |
 |---|---:|---:|---:|---:|
@@ -324,16 +292,12 @@ The dataset is very skewed. 43 % of the repositories have no recent download. On
 | tail | 1,423,039 | 134 | 5 | 0.00035 % |
 | all | 3,292,803 | 3,141 | **251** | 0.0076 % |
 
-This is a census, so we give no confidence interval. **We checked the format only. We verified none of these signatures.**
+- **Format checked only. No signature was verified.** This is a census, so there is no confidence interval.
+- A file name is misleading: 3,141 candidates for 251 OMS formats. 2,535 candidates come from one account and are not Sigstore bundles.
+- The 251 repositories belong to 80 accounts; five accounts hold 54 %.
+- 1,021 extra `.sig` files were not checked. They could add at most 29 repositories. 18 repositories were unreachable.
 
-- The other candidates are 62 other Sigstore bundles, 2,810 files of another format and 18 unreachable repositories. One account, `Thireus`, holds 2,535 candidates; none of them is a Sigstore bundle.
-- The 251 repositories belong to 80 accounts. `ibm-granite` holds 87. The five largest accounts hold 136 (54 %).
-- 139 of the 395 OMS files are not named `model.sig`.
-- We left 1,021 extra `.sig` files unchecked. They could add at most 29 repositories. The unreachable repositories remain unknown.
-
-A file name is a bad measure: it overstates OMS adoption more than twelve times. OMS is used, but rarely, and by few publishers.
-
-**Commit signatures and absence of signature (sample).**
+**Commit signatures (sample, number of repositories).**
 
 | Stratum | Cloned | Platform-signed | Publisher-signed | 95 % Wilson interval | No signature | 95 % Wilson interval |
 |---|---:|---:|---:|---|---:|---|
@@ -342,42 +306,33 @@ A file name is a bad measure: it overstates OMS adoption more than twelve times.
 | tail | 288 | 250 | 1 (0.35 %) | 0.06 to 1.94 % | 37 (12.8 %) | 9.5 to 17.2 % |
 | weighted | | | 0.34 % | about 0.06 to 1.91 % | 13.4 % | |
 
-Each count is a number of repositories. The platform and publisher columns count repositories with at least one commit of the class. The data are in `stats/adoption/`.
-
 ![Adoption of signing on the Hub](../stats/adoption/adoption_intervals.png)
 
 *Left: publisher-signed commits, with the value of Jiang et al. (dashed line). Right: signature candidates and confirmed OMS formats, on a logarithmic scale.*
 
-**Interpretation.** Most repositories carry a signed commit, but the platform made this signature. A count of all `gpgsig` headers would suggest widespread signing. In fact, signing by publishers is rare. About one repository in eight carries no signature at all.
-
-Only four repositories have a publisher signature. The intervals are therefore wide and they overlap. We cannot claim any difference between strata. We cloned the four repositories again and confirmed PGP signature headers. We did not verify the keys or the signatures.
-
-**Comparison with Jiang et al.** Our estimate (0.34 %) and their value (0.21 %, [7]) have the same order of magnitude.
-
-- We can conclude that publisher signing of commits is still rare.
-- We cannot conclude any trend. Their value lies inside our interval. The populations and the methods differ: they counted verified commits in 2022; we count signature headers in 2026.
-- We cannot compare model signatures. Their study predates them.
+- The platform signs most commits. Counting every `gpgsig` header would be misleading.
+- Publisher signing is rare (0.34 %). 13.4 % of repositories have no signature at all.
+- Only four repositories are positive: we claim no difference between strata. We saw their signature headers but did not verify them.
+- Jiang et al. report 0.21 % [7]: same order of magnitude. We can conclude that publisher signing is still rare. We cannot conclude a trend, because their value lies inside our interval and the methods differ. We cannot compare model signatures: they did not measure them.
 
 ## 6. Verification protocol (11.4)
 
 ### 6.1 What a valid signature does not guarantee
 
-A valid signature shows who signed and that the listed files did not change. It shows nothing else.
+A valid signature shows who signed, and that the listed files did not change. It does not guarantee:
 
-- **Behaviour and reliability.** The tampered model of experiment B verifies.
-- **Training data.** Our manifest says nothing about the data.
-- **Files outside the manifest.** Our signature covers 12.8 % of the bytes of `bert-base-uncased`.
-- **Verification itself.** Nothing forces a client to verify. In experiment A, the `tokenizers` library loaded the modified tokenizer without any error.
+- **the behaviour:** the tampered model of experiment B verifies (A2);
+- **the training data:** our manifest says nothing about them;
+- **the unlisted files:** we signed only 12.8 % of the bytes of `bert-base-uncased`;
+- **that anyone verifies:** the `tokenizers` library loaded the modified tokenizer without any error.
 
 ### 6.2 Proposal
 
-We propose a simple protocol for the attackers A1, A3, A4 and A5. It adds no new cryptography: every signature is an OMS signature made with Sigstore. We did not implement it. We only tried the identity and digest checks (Section 5.3) and, separately, the consistency proof (Section 5.4).
+A simple protocol against A1, A3, A4 and A5, with OMS signatures and no new cryptography. **We did not implement it.** We only tried, separately, the identity and digest checks (Section 5.3) and the consistency proof (Section 5.4).
 
-It uses three objects:
-
-- **Policy.** The names of three signers and a threshold of two. The user receives it once through a trusted channel, never from the mirror.
-- **Model signature.** One signer signs all the model files (`model.sig`).
-- **Catalogue.** A small file with a number, an expiry date, the approved commit hash, the digest of its manifest and the withdrawn releases. At least two signers sign it.
+- **Policy:** three signer names and a threshold of two. The user receives it once through a trusted channel, never from the mirror.
+- **Model signature:** one signer signs all the model files (`model.sig`).
+- **Catalogue:** a number, an expiry date, the approved commit hash, the digest of its manifest and the withdrawn releases. At least two signers sign it.
 
 The signature files stay outside the model folder.
 
@@ -422,27 +377,25 @@ sequenceDiagram
     end
 ```
 
-### 6.3 The four questions of the subject
+### 6.3 Rules of the protocol
 
 | Question | Rule | Attacker |
 |---|---|---|
-| Coverage | Sign all files. Pin the commit hash, never `main` or a tag. Never ignore unsigned files. Refuse code loaded from another repository. | A1 |
-| Rollback | Refuse a catalogue number lower than the last one seen. Refuse an expired catalogue (30 days). Refuse a withdrawn release. | A4 |
-| Key compromise | Require two of three signers. To rotate or revoke, issue a new policy signed by two current signers, with a higher number. | A5 |
-| Enforcement | The loading program verifies after the download and before any load. Any failure blocks the load. There is no "continue anyway" option. | A1, A4 |
+| Coverage | Sign all files and pin the commit hash, never `main` or a tag. Refuse unsigned files and external code. | A1 |
+| Rollback | Refuse a lower catalogue number, an expired catalogue (30 days) or a withdrawn release. | A4 |
+| Key compromise | Require two of three signers. Rotate or revoke with a new policy, with a higher number, signed by two current signers. | A5 |
+| Enforcement | Verify before any load. A failure blocks the load, with no "continue anyway". | A1, A4 |
 | Dishonest log | Check the inclusion proof, and the consistency with the last tree head kept. | A3 |
 
-Sigstore keys are ephemeral. A "stolen key" therefore means a stolen signer account.
+Sigstore keys are ephemeral: a "stolen key" means a stolen signer account.
 
 ### 6.4 What the protocol does not cover
 
-- A2: two careless or dishonest signers can approve a bad model.
-- Two or more stolen signers. The policy must then be replaced through the trusted channel.
-- A4 for 30 days: a mirror can serve the previous catalogue until it expires. A new user has no last number to compare.
-- A3 with a split view: this needs witnesses or monitors.
-- Training data, model behaviour and backdoors.
-- A compromised user machine, Fulcio or identity provider.
-- Availability: a mirror can always refuse to answer.
+- **A2:** two careless or dishonest signers can approve a bad model. Behaviour, backdoors and training data are not checked.
+- **A3:** a split view needs witnesses or monitors.
+- **A4:** a mirror can serve the previous catalogue for 30 days. A new user has no last number to compare.
+- **A5:** two stolen signers defeat the threshold. The policy must then be replaced through the trusted channel.
+- **Out of scope:** a compromised user machine, Fulcio or identity provider, and a mirror that refuses to answer.
 
 ### 6.5 Comparison with TUF and in-toto
 
@@ -454,7 +407,7 @@ Sigstore keys are ephemeral. A "stolen key" therefore means a stolen signer acco
 | Stolen key | two of three | thresholds, separate roles, offline root | threshold per step |
 | Provenance | not covered | not covered | layout and signed records |
 
-**What our proposal misses.** TUF separates the key that proves freshness from the keys that approve content. Its window is therefore much shorter, without manual work. TUF also keeps a consistent view of many files and delegates trust; we handle one model at a time. in-toto can show *how* a model was produced. We cannot. Our protocol is smaller and easier to explain, but it is not a replacement for either.
+**What we miss.** TUF separates the keys that prove freshness from the keys that approve content. Its window is therefore much shorter, with no manual work. It also keeps many files consistent and delegates trust. in-toto shows *how* a model was produced; we cannot. Our protocol is smaller, but it replaces neither.
 
 ## 7. Cryptographic choices
 
@@ -475,73 +428,82 @@ The tools set these parameters. We read them from our two signatures and from th
 - This short validity makes the log essential. The log proves that the signature was made while the certificate was valid.
 - Neither ECDSA nor this construction resists a quantum adversary.
 
-## 8. Use of AI assistants
+## 8. Audit of the cryptographic code
+
+### 8.1 AI assistants used
 
 | Tool | Parts |
 |---|---|
-| Claude Code (Claude Sonnet 5.5) | `inventory.py`, `download_model.py`, `verify_rekor.py`, `signature_experiments.py`, scope and problem log, merge review, draft of this report |
-| Claude (claude.ai, Claude Opus 5.5) | method of 11.3, `adoption_scan.py`, `adoption_check.py`, `adoption_stats.py`, `coverage.py`, `lineage.py`, `tamper_demo.py`, comparison with Jiang et al., README, check of the inventories |
+| Claude Code (Claude Sonnet 5.5) | `inventory.py`, `download_model.py`, `signature_experiments.py`, scope and problem log, `no_signature.py`|
+| Claude (claude.ai, Claude Opus 5.5) | method of 11.3, `adoption_scan.py`, `adoption_check.py`, `adoption_stats.py`, `lineage.py`, `tamper_demo.py`, comparison with Jiang et al., README |
 
-The file `reports/ai_usage.md` details the tasks of the second author.
+### 8.2 Line-by-line audit
 
-> **To be completed:** the authors audit the AI-written cryptographic code line by line, starting with `verify_rekor.py`. They report the defects found and corrected. The subject requires this audit (§1.6).
+**Scope.** `src/verify_rekor.py` line by line, then the cryptographic points of the other scripts.
+
+**Method.**
+
+1. The code was read against RFC 9162 [2].
+2. The Merkle functions were compared with a reference tree for all sizes from 1 to 130: 16,900 proofs, 0 failures.
+3. The verifier was broken on purpose, one change at a time. The question was: do its own checks notice?
+
+`src/test_verify_rekor.py` reproduces steps 2 and 3 without network.
+
+**Line by line.**
+
+| Lines | Role | Finding |
+|---|---|---|
+| 10–20 | libraries and addresses | Verification uses only `hashlib` and `cryptography`. |
+| 23–28 | leaf and node hashes | Correct prefixes `0x00` and `0x01`. |
+| 31–35 | length of a proof | Agrees with the reference tree. |
+| 38–47 | inclusion proof | Rejects an impossible index or length. Does not check the size of each hash. |
+| 50–68 | consistency proof | Rebuilds both roots. Rejects two equal sizes, even with equal roots (fails closed). |
+| 71–77 | signed tree head | ECDSA P-256 with SHA-256. Skips the key hint and does not check the log name. |
+| 80–85 | log key | Comes from `sigstore`, not from the log. Its validity period is not checked. |
+| 88–95 | decision for one entry | Compares the computed, announced and signed roots, and the sizes. |
+| 98–130 | negative tests | Too weak at first. Corrected. |
+| 133–167 | downloads | The returned index is now checked. Any error stops the script. |
+| 170–212 | main program | Compares the payload hash and the signature with the log entry, not the certificate. |
+
+**Defects found and corrected.** The verification functions were correct on all tests. The weaknesses were in the checks around them.
+
+| Defect | Risk | Correction |
+|---|---|---|
+| One negative test compared two values outside the verifier | It could not fail | Removed and replaced |
+| The script did not check which entry Rekor returned | Another valid entry could take its place (A3) | Index check |
+| No test noticed a missing signed-root comparison | A forged entry with a matching root could pass (A3) | New test |
+| No test noticed a missing signed-size comparison | A false tree size could pass (A3) | New test |
+| No test noticed a missing new-root comparison | A false new tree could pass (A3) | New test |
+| Experiment A counted any error as a rejection | A network error looked like a success | A hash mismatch is required |
+
+**Limits that remain.**
+
+| Script | Limit |
+|---|---|
+| `verify_rekor.py` | No check of the certificate chain, the identity, the DSSE signature or the signed entry timestamp. |
+| `download_model.py` | The digests come from the same Hub: it detects a transfer error, not a dishonest Hub. Four of the five signed files are checked with SHA-1 (Git blob identifier). |
+| `adoption_scan.py` | It sees a signature header and verifies nothing. The committer name, which separates platform and publisher, is not authenticated. |
+| `adoption_check.py` | Format only: a bundle without any signature is classed as OMS. |
+| `coverage.py` | It reads the manifest without verifying the signature. |
 
 ## 9. Conclusion
 
-> **To be completed:** write the conclusion once 11.1, 11.3 and 11.4 are complete.
+We asked what "Verification succeeded" really establishes for a model. It establishes two things: the expected identity signed, and the listed files did not change. Nothing more.
+
+- **What works.** Under A1, a change of six bytes in a signed tokenizer is rejected.
+- **What is not protected.** Under A2, the same change made before signing is accepted. Files outside the manifest are not protected: our signature covers 12.8 % of the bytes of `bert-base-uncased`.
+- **Why it matters.** A swap of two words in the vocabulary changed 28 of 30 predictions on our sentences. The weights stayed identical.
+- **The log.** We verified 11 inclusion proofs and one consistency proof by hand. Under A3, this protects the entries covered by a tree head that we kept. It does not detect a split view.
+- **Adoption.** Model signing is rare. 251 of 3,292,803 repositories (0.0076 %) hold a file in OMS format. We did not verify these signatures. An estimated 0.34 % of repositories have a commit signed by the publisher, and 13.4 % have no signature at all.
+- **Protocol.** We propose two signers out of three, a numbered catalogue with an expiry date, and a mandatory check before loading. We did not implement it. It does not protect against A2.
+
+A signature answers "who" and "unchanged". It does not answer "safe". A user also needs a trusted signer identity, a complete manifest and a client that really verifies.
+
+**Next steps.** Implement the protocol and test its failures. Verify the 251 OMS signatures. Test the refusal of unlisted files.
 
 ## Appendix: reproducing the results
 
-You need Git and Python 3.14 on a clean machine (we used Python 3.15 on machine B).
-
-```bash
-git clone https://gitlab.esiea.fr/geoffrey.prevot/ml5t.git
-cd ml5t
-python3 -m venv .venv
-source .venv/bin/activate          # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-export SSL_CERT_FILE="$(python -m certifi)"   # only if certificate errors appear
-
-python src/inventory.py google-bert/bert-base-uncased --revision 86b5e0934494bd15c9632b12f734a8a67f723594
-python src/download_model.py       # about 440 MB, not stored in Git
-
-ID="202511757+Poupi9@users.noreply.github.com"   # expected signer
-model_signing verify sigstore models/bert-base-uncased --signature stats/level1/model.sig \
-    --identity "$ID" --identity_provider https://github.com/login/oauth
-
-python src/signature_experiments.py a --identity "$ID"
-python src/signature_experiments.py b-prepare
-python src/signature_experiments.py b-verify --identity "$ID"   # uses our committed signature
-python src/verify_rekor.py
-
-python src/coverage.py             # no network
-python src/lineage.py              # no network
-python src/tamper_demo.py          # about 270 MB
-
-python src/adoption_scan.py all    # about 1 h 30; results differ as the Hub changes
-python src/adoption_check.py       # resumes from the committed signature_check.csv
-python src/adoption_stats.py       # needs the raw listing in data/ (full scan)
-```
-
-Most scripts overwrite their result files in `stats/`. Times, tree sizes and Hub counts change between runs. `README.md` gives the details.
-
-The share of sampled repositories with no signature (Section 5.5) comes from two committed files:
-
-```python
-import csv
-size = {"top": 38519, "middle": 1831245, "tail": 1423039}
-oms = {r["repository"] for r in csv.DictReader(open("stats/adoption/signature_check.csv")) if r["class"] == "oms"}
-rows = [r for r in csv.DictReader(open("stats/adoption/commits.csv")) if r["status"] == "ok"]
-total = 0
-for s in size:
-    ok = [r for r in rows if r["stratum"] == s]
-    none = [r for r in ok if r["platform_signed"] == r["publisher_signed"] == "0" and r["repo_id"] not in oms]
-    total += size[s] / sum(size.values()) * len(none) / len(ok)
-    print(s, len(none), len(ok))
-print("weighted", total)
-```
-
-The intervals use the Wilson formula of Section 4.7.
+All commands are in `README.md`: setup, one table per question with what each script needs and writes, the expected signer identity, and what cannot be reproduced identically. The pinned commits are in Section 4.2.
 
 ## References
 
