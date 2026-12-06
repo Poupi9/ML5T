@@ -95,15 +95,39 @@ def verify(entry, key):
     return computed == entry["root"] == signed_root and size == entry["size"]
 
 
-def negative_tests(entry):
-    """Number of wrong inputs that do not rebuild the root (expected: 3)."""
+def negative_tests(entry, key):
+    """Number of wrong inputs that are rejected (expected: 5)."""
     leaf, index, path = leaf_hash(entry["body"]), entry["index"], entry["path"]
     wrong_inputs = [
         (leaf_hash(flip(entry["body"])), index, path), # one bit of the entry changed
         (leaf, index, [flip(path[0])] + path[1:]),     # one bit of a proof hash changed
         (leaf, index ^ 1, path),                       # wrong position, so wrong order
     ]
-    return sum(inclusion_root(a, i, entry["size"], b) != entry["root"] for a, i, b in wrong_inputs)
+    rejected = sum(inclusion_root(a, i, entry["size"], b) != entry["root"] for a, i, b in wrong_inputs)
+    # A server changes the entry AND announces the matching root: only the signed root can stop it.
+    forged = flip(entry["body"])
+    false_root = inclusion_root(leaf_hash(forged), index, entry["size"], path)
+    rejected += not verify(dict(entry, body=forged, root=false_root), key)
+    rejected += not verify(dict(entry, size=entry["size"] + 1), key) # size differs from the signed one
+    return rejected
+
+
+def forged_checkpoint_rejected(entry, key):
+    """A checkpoint whose size was modified must fail the signature check."""
+    size = entry["size"]
+    try:
+        read_checkpoint(entry["checkpoint"].replace(str(size), str(size + 1)), key)
+        return False
+    except InvalidSignature:
+        return True
+
+
+def consistency_checks(old_size, new_size, old_root, new_root, proof):
+    """(the proof is accepted, a wrong old root AND a wrong new root are both rejected)."""
+    accepted = is_consistent(old_size, new_size, old_root, new_root, proof)
+    wrong_old = is_consistent(old_size, new_size, flip(old_root), new_root, proof)
+    wrong_new = is_consistent(old_size, new_size, old_root, flip(new_root), proof)
+    return accepted, not (wrong_old or wrong_new)
 
 
 def our_entry(tlog):
@@ -137,10 +161,10 @@ def check_consistency(ours, key):
                          params={"firstSize": old_size, "lastSize": new_size, "treeID": tree_id})
     reply.raise_for_status()
     path = [bytes.fromhex(h) for h in reply.json()["hashes"]]
+    consistent, wrong_rejected = consistency_checks(old_size, new_size, old_root, new_root, path)
     return {"old_size": old_size, "old_root": old_root.hex(),
             "new_size": new_size, "new_root": new_root.hex(), "proof": [h.hex() for h in path],
-            "consistent": is_consistent(old_size, new_size, old_root, new_root, path),
-            "wrong_root_rejected": not is_consistent(old_size, new_size, flip(old_root), new_root, path)}
+            "consistent": consistent, "wrong_root_rejected": wrong_rejected}
 
 
 def main():
@@ -166,7 +190,7 @@ def main():
         times = timeit.repeat(lambda: verify(entry, key), number=1, repeat=100)
         rows.append({"log_index": entry["log_index"], "tree_size": entry["size"],
                      "proof_length": len(entry["path"]), "verified": verify(entry, key),
-                     "negative_tests_rejected": negative_tests(entry),
+                     "negative_tests_rejected": negative_tests(entry, key),
                      "median_time_us": round(statistics.median(times) * 1e6, 1)})
         print(rows[-1])
     with (STATS / "rekor_runs.csv").open("w", newline="") as f:
@@ -174,12 +198,7 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
 
-    # A checkpoint whose size was modified must fail the signature check.
-    try:
-        read_checkpoint(ours["checkpoint"].replace(str(ours["size"]), str(ours["size"] + 1)), key)
-        forged_rejected = False
-    except InvalidSignature:
-        forged_rejected = True
+    forged_rejected = forged_checkpoint_rejected(ours, key)
     print("Modified checkpoint rejected:", forged_rejected)
 
     result = check_consistency(ours, key)
@@ -188,7 +207,7 @@ def main():
           f"wrong root rejected: {result['wrong_root_rejected']}")
 
     ok = (same and forged_rejected and result["consistent"] and result["wrong_root_rejected"]
-          and all(r["verified"] and r["negative_tests_rejected"] == 3 for r in rows))
+          and all(r["verified"] and r["negative_tests_rejected"] == 5 for r in rows))
     print("ALL CHECKS PASSED" if ok else "SOME CHECK FAILED")
     return 0 if ok else 1
 

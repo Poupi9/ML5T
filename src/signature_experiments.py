@@ -95,7 +95,8 @@ def experiment_a(identity):
     print("Tokenizer modified AFTER signing")
     tampered = verify(folder, signature, identity)
     save("A", {"before": before, "after": after, "control": control, "tampered": tampered})
-    ok = control["accepted"] and not tampered["accepted"]
+    # A refusal only counts if it is for the right reason (not, for example, a network error).
+    ok = control["accepted"] and not tampered["accepted"] and "Hash mismatch" in tampered["message"]
     print("As expected" if ok else "NOT as expected")
     return 0 if ok else 1
 
