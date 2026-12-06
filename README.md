@@ -73,8 +73,9 @@ The scripts only read public data: `huggingface.co` (and its download servers) a
 
 ### Verifying our signatures
 
-Our signatures can be verified by anyone. The expected signer identity is the one given in
-`reports/report.md` (appendix); give it on the command line, never read it from the signature:
+Our signatures can be verified by anyone. The expected signer identity is
+`202511757+Poupi9@users.noreply.github.com` (GitHub login). Give it on the command line, never read
+it from the signature:
 
 ```bash
 ID="202511757+Poupi9@users.noreply.github.com"
@@ -91,6 +92,7 @@ on one line.
 | Script | Command | Needs | Writes |
 |---|---|---|---|
 | `verify_rekor.py` | `python src/verify_rekor.py` | network (`rekor.sigstore.dev`); reads `stats/level1/model.sig` | overwrites `stats/rekor_runs.csv`, `stats/rekor_consistency.json` |
+| `test_verify_rekor.py` | `python src/test_verify_rekor.py` | no network; reads `stats/level1/model.sig` and `stats/rekor_consistency.json` | nothing |
 
 The last line must be `ALL CHECKS PASSED`.
 
@@ -101,6 +103,7 @@ Start with a test run (`--limit`): it writes to separate `*_test` folders and ne
 
 | Script | Command | Needs | Writes |
 |---|---|---|---|
+| `no_signature.py` | `python src/no_signature.py` | no network; reads committed files of `stats/adoption/` | nothing (prints the share of repositories with no signature) |
 | `adoption_scan.py` (test) | `python src/adoption_scan.py all --limit 3000 --per-stratum 5` | network, Git, about 1 minute | `data/adoption_test/`, `stats/adoption_test/` |
 | `adoption_stats.py` (test) | `python src/adoption_stats.py --test` | the test run above | `stats/adoption_test/` (marked partial) |
 | `adoption_check.py` (test) | `python src/adoption_check.py --limit 20` | network; reads `stats/adoption/signature_candidates.csv` | `stats/adoption_test/signature_check*` |
@@ -108,8 +111,20 @@ Start with a test run (`--limit`): it writes to separate `*_test` folders and ne
 | `adoption_stats.py` (full) | `python src/adoption_stats.py` | the raw listing in `data/adoption/` (not in Git: run the full scan first) | overwrites `stats/adoption/dataset_stats.json`, `adoption_stats.json`, `adoption_intervals.png` |
 | `adoption_check.py` (full) | `python src/adoption_check.py` | our committed `signature_check.csv` is complete, so every file is skipped and only the summaries are rewritten (under a second); from an empty file: network, about 50 minutes | **appends** to `stats/adoption/signature_check.csv` and `failures.csv`; overwrites `signature_check_repos.csv`, `signature_check_summary.json` |
 
-Every script can be interrupted and run again with the same command: it resumes. Do not commit the
-`*_test` folders.
+The scan and check scripts can be interrupted and run again with the same command: they resume. Do
+not commit the `*_test` folders.
+
+### Dataset statistics
+
+Snapshot of 3 December 2026. All files are in `stats/adoption/`.
+
+| File | Content |
+|---|---|
+| `dataset_stats.json` | number of repositories, distribution by recent downloads and `pipeline_tag`, what is included and excluded, failures |
+| `adoption_stats.json` | signature results per stratum |
+| `commits.csv` | one line per sampled repository (commit signatures) |
+| `signature_check.csv` | one line per checked signature-like file |
+| `failures.csv` | what could not be read |
 
 ## What cannot be reproduced identically
 
