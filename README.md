@@ -12,8 +12,7 @@ the Hub (11.3) and propose a verification protocol (11.4). The report is `report
 |---|---|
 | `src/` | All scripts. Each one starts with a docstring: what it does, its options, its outputs. |
 | `stats/` | Our results (small JSON, CSV and PNG files), committed so that you can compare with yours. |
-| `reports/` | The report, the scope, the adoption method and comparison, and the AI usage log. |
-| `notes/` | Roadmap, pinned commits of the model ladder (`models.md`), machines and versions (`environment.md`). |
+| `reports/` | The report (`report.md`, and its PDF `report.pdf`), the adoption method and the adoption comparison. |
 | `models/`, `data/` | Created by the scripts: model files and the raw Hub listing. **Not in Git** (see `.gitignore`). |
 
 ## Setup
@@ -62,7 +61,7 @@ The scripts only read public data: `huggingface.co` (and its download servers) a
 
 | Script | Command | Needs | Writes |
 |---|---|---|---|
-| `inventory.py` | `python src/inventory.py google-bert/bert-base-uncased --revision 86b5e0934494bd15c9632b12f734a8a67f723594` | network; downloads `config.json` only, no weights. Other repositories and commits: `notes/models.md` | overwrites `stats/inventory/<owner>__<name>.json` |
+| `inventory.py` | `python src/inventory.py google-bert/bert-base-uncased --revision 86b5e0934494bd15c9632b12f734a8a67f723594` | network; downloads `config.json` only, no weights. The pinned commit of every repository we inspected is in `stats/inventory/<owner>__<name>.json` (field `commit`) | overwrites `stats/inventory/<owner>__<name>.json` |
 | `download_model.py` | `python src/download_model.py` | network, about 440 MB; run the inventory of bert first | `models/bert-base-uncased/` (5 files, checked against the inventory) |
 | `model_signing` (official client) | see "Verifying our signatures" below | the folder above, network | nothing |
 | `signature_experiments.py` | `python src/signature_experiments.py a --identity "$ID"` | the folder above, network | overwrites `stats/experiments/experiment_A.json`; copies in `models/experiments/` |
@@ -156,5 +155,4 @@ and Rekor tree sizes and timings.
 
 ## Use of AI assistants
 
-Every task done with an AI assistant is logged in `reports/ai_usage.md` (date, tool and model, files
-written), and summarised in section 8 of `reports/report.md`.
+The AI assistants we used, and for which files, are declared in section 8 of `reports/report.md`.
