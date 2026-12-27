@@ -23,8 +23,8 @@ the commands below were also run with 3.13 on Linux). `requirements.txt` pins ev
 macOS / Linux:
 
 ```bash
-git clone https://gitlab.esiea.fr/geoffrey.prevot/ml5t.git
-cd ml5t
+git clone https://github.com/Poupi9/ML5T.git
+cd ML5T
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
@@ -33,8 +33,8 @@ pip install -r requirements.txt
 Windows (PowerShell):
 
 ```powershell
-git clone https://gitlab.esiea.fr/geoffrey.prevot/ml5t.git
-cd ml5t
+git clone https://github.com/Poupi9/ML5T.git
+cd ML5T
 py -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
